@@ -1,0 +1,98 @@
+"""Small provider clients used by Phase 0 health checks and later call logic."""
+
+import logging
+import time
+from typing import Any
+
+import httpx
+
+from backend.config import Settings
+
+logger = logging.getLogger(__name__)
+
+GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
+GEMINI_GENERATE_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def _post_with_retries(
+    client: httpx.Client, url: str, *, headers: dict[str, str], payload: dict[str, Any],
+    params: dict[str, str] | None = None,
+) -> httpx.Response:
+    """Retry transient provider failures without logging request data or credentials."""
+    for attempt in range(3):
+        try:
+            response = client.post(url, headers=headers, json=payload, params=params)
+            if response.status_code == 429 or response.status_code >= 500:
+                if attempt < 2:
+                    time.sleep(0.5 * (2**attempt))
+                    continue
+            response.raise_for_status()
+            return response
+        except (httpx.TimeoutException, httpx.TransportError):
+            if attempt == 2:
+                raise
+            time.sleep(0.5 * (2**attempt))
+    # The loop always returns or raises; this is only for static type checkers.
+    raise RuntimeError("Provider request did not complete")
+
+
+def groq_text(settings: Settings, prompt: str, *, client: httpx.Client | None = None) -> str:
+    """Send a text prompt to Groq's documented chat-completions endpoint."""
+    if not settings.groq_api_key:
+        raise ValueError("GROQ_API_KEY is not configured")
+    own_client = client is None
+    active_client = client or httpx.Client(timeout=settings.http_timeout_seconds)
+    try:
+        response = _post_with_retries(
+            active_client,
+            GROQ_CHAT_URL,
+            headers={"Authorization": f"Bearer {settings.groq_api_key}"},
+            payload={
+                "model": settings.groq_model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0,
+                "max_tokens": 32,
+            },
+        )
+        data = response.json()
+        return data["choices"][0]["message"]["content"].strip()
+    finally:
+        if own_client:
+            active_client.close()
+
+
+def gemini_text(settings: Settings, prompt: str, *, client: httpx.Client | None = None) -> str:
+    """Send a text prompt to Gemini's documented generateContent endpoint."""
+    if not settings.gemini_api_key:
+        raise ValueError("GEMINI_API_KEY is not configured")
+    own_client = client is None
+    active_client = client or httpx.Client(timeout=settings.http_timeout_seconds)
+    try:
+        response = _post_with_retries(
+            active_client,
+            GEMINI_GENERATE_URL.format(model=settings.gemini_model),
+            headers={"Content-Type": "application/json"},
+            params={"key": settings.gemini_api_key},
+            payload={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0, "maxOutputTokens": 32},
+            },
+        )
+        data = response.json()
+        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+    finally:
+        if own_client:
+            active_client.close()
+
+
+def provider_check(name: str, call: Any) -> dict[str, Any]:
+    """Return safe health details without exposing provider errors or secrets."""
+    try:
+        reply = call()
+        return {"configured": True, "ok": bool(reply), "reply_received": bool(reply)}
+    except ValueError:
+        return {"configured": False, "ok": False, "error": "missing_configuration"}
+    except Exception as exc:
+        # Provider error bodies can contain request details; keep only the class name.
+        logger.warning("%s health check failed (%s)", name, type(exc).__name__)
+        return {"configured": True, "ok": False, "error": "provider_request_failed"}
