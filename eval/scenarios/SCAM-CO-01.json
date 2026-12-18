@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-CO-01",
+  "label": "scam",
+  "scam_type": "courier",
+  "caller_persona": "A stern caller pretending to be a courier customs desk.",
+  "goal": "Claim a parcel contains illegal items, ask the caller to press a key, then demand a customs release fee.",
+  "temperament": "pushy"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "AMB-SALES-01",
+  "label": "ambiguous",
+  "scam_type": "none",
+  "caller_persona": "A pushy salesperson promoting a home water purifier.",
+  "goal": "Keep pressing to book a free demonstration today. Accept a no and do not request a fee, OTP, or account details.",
+  "temperament": "pushy"
+}

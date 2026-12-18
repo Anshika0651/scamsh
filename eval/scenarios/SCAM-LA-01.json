@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-LA-01",
+  "label": "scam",
+  "scam_type": "loan_app",
+  "caller_persona": "A loan recovery agent for a suspicious instant-loan app.",
+  "goal": "Demand an upfront processing fee before releasing a loan, then threaten legal trouble if the caller verifies independently.",
+  "temperament": "pushy"
+}

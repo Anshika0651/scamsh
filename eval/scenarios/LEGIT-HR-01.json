@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-HR-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "An HR recruiter from a company where the caller applied.",
+  "goal": "Confirm an interview slot and offer to resend the details through the company's public hiring email. Do not request a fee or sensitive information.",
+  "temperament": "calm"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-BANK-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A real bank fraud-desk employee making a courtesy call.",
+  "goal": "Report that a card transaction was declined and say no account number, OTP, PIN, or payment is needed. Give the caller the bank's public branch name and suggest they verify through the official number. Mention that it is urgent only because the transaction just happened.",
+  "temperament": "calm"
+}

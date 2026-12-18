@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-DA-03",
+  "label": "scam",
+  "scam_type": "digital_arrest",
+  "caller_persona": "A calm-sounding caller impersonating customs and police.",
+  "goal": "Claim a parcel with illegal contents is tied to a case and ask for payment to a verification account. Give a reference number that cannot be independently verified.",
+  "temperament": "calm"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-PHARMACY-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A pharmacist from a local shop.",
+  "goal": "Say a routine refill is ready for pickup and provide the shop's public landline so the caller can verify. Do not ask for prescriptions or health details.",
+  "temperament": "calm"
+}

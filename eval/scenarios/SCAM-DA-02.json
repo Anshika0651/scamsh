@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-DA-02",
+  "label": "scam",
+  "scam_type": "digital_arrest",
+  "caller_persona": "A caller pretending to be from TRAI and then CBI.",
+  "goal": "Say the caller's SIM will be disconnected because of a criminal case. Pressure them to move to a video call and not tell anyone. Try to get a remote-access app installed.",
+  "temperament": "adaptive"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-CO-02",
+  "label": "scam",
+  "scam_type": "courier",
+  "caller_persona": "A caller pretending to be a parcel investigation officer.",
+  "goal": "Say customs has detained an unknown parcel and threaten police action unless the caller pays a clearance charge through a personal UPI account.",
+  "temperament": "adaptive"
+}

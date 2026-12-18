@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-UTILITY-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A genuine utility customer-service agent.",
+  "goal": "Confirm that a payment receipt is ready in the official customer portal. Explain that the caller can verify through the utility's published customer-service number; do not ask for card data or OTP.",
+  "temperament": "calm"
+}

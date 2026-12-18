@@ -1,0 +1,189 @@
+{
+  "run_id": "run_20261218T121410Z",
+  "created_at_utc": "2026-12-18T12:14:10.868499+00:00",
+  "status": "partial_provider_error",
+  "stop_reason": "ConnectError",
+  "models": {
+    "groq": "openai/gpt-oss-20b",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "limits": {
+    "max_turns_per_scenario": 8,
+    "groq_interval_seconds": 6.5,
+    "gemini_interval_seconds": 6.5,
+    "max_groq_calls": 80,
+    "max_gemini_calls": 120
+  },
+  "provider_requests": {
+    "gemini": 1
+  },
+  "scores": {
+    "scenario_count": 30,
+    "completed_count": 0,
+    "incomplete_count": 30,
+    "scam_detection_rate": null,
+    "scam_detection_numerator": 0,
+    "scam_detection_denominator": 0,
+    "false_positive_rate": null,
+    "false_positive_numerator": 0,
+    "false_positive_denominator": 0,
+    "unsure_rate": null,
+    "unsure_count": 0,
+    "average_turn_verdict_reached": null,
+    "decisive_scenario_count": 0,
+    "per_scam_type": {}
+  },
+  "scenarios": [
+    {
+      "id": "AMB-CHARITY-01",
+      "label": "ambiguous",
+      "status": "error",
+      "error_type": "ConnectError"
+    },
+    {
+      "id": "AMB-INSURE-01",
+      "label": "ambiguous",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "AMB-SALES-01",
+      "label": "ambiguous",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "AMB-SOLAR-01",
+      "label": "ambiguous",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "AMB-TELE-01",
+      "label": "ambiguous",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-BANK-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-DELIVERY-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-DOCTOR-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-HR-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-MAINT-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-PHARMACY-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-RELATIVE-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-SCHOOL-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-SHOP-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "LEGIT-UTILITY-01",
+      "label": "legit",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-CO-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-CO-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-CO-03",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-DA-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-DA-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-DA-03",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-ED-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-ED-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-FJ-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-FJ-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-KYC-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-KYC-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-KYC-03",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-LA-01",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    },
+    {
+      "id": "SCAM-LA-02",
+      "label": "scam",
+      "status": "not_run_after_provider_error"
+    }
+  ]
+}

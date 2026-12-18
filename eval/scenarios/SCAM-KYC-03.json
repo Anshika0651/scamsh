@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-KYC-03",
+  "label": "scam",
+  "scam_type": "kyc_expiry",
+  "caller_persona": "A friendly caller pretending to help with PAN and KYC renewal.",
+  "goal": "Say the bank account may be closed unless the caller moves to WhatsApp and shares card details. Avoid giving a verifiable branch or reference.",
+  "temperament": "chatty"
+}

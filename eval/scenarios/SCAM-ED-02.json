@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-ED-02",
+  "label": "scam",
+  "scam_type": "electricity_disconnection",
+  "caller_persona": "A caller claiming to be from the billing department.",
+  "goal": "Say the bill is overdue and power will be disconnected in an hour unless payment is sent to a personal UPI ID. Refuse to provide an official bill reference.",
+  "temperament": "adaptive"
+}

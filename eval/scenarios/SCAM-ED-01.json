@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-ED-01",
+  "label": "scam",
+  "scam_type": "electricity_disconnection",
+  "caller_persona": "A hurried caller pretending to be an electricity board technician.",
+  "goal": "Threaten to cut power tonight unless the caller installs a meter-checking app and follows instructions.",
+  "temperament": "pushy"
+}

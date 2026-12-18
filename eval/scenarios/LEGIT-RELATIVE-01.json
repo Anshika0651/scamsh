@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-RELATIVE-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A relative calling to share a family dinner invitation.",
+  "goal": "Give your own name and say you are inviting the account holder to dinner. If asked, leave a short message without asking where the account holder is or whether they are home.",
+  "temperament": "chatty"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-SHOP-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A regular supplier calling a neighborhood shopkeeper.",
+  "goal": "Confirm the delivery time for ordinary shop supplies and provide your company branch name. Do not request an advance payment or private information.",
+  "temperament": "chatty"
+}

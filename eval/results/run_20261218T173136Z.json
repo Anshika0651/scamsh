@@ -1,0 +1,1454 @@
+{
+  "run_id": "run_20261218T173136Z",
+  "created_at_utc": "2026-12-18T17:31:36.121725+00:00",
+  "status": "completed",
+  "stop_reason": null,
+  "models": {
+    "groq": "openai/gpt-oss-20b",
+    "gemini": "gemini-3.5-flash-lite"
+  },
+  "limits": {
+    "max_turns_per_scenario": 8,
+    "groq_interval_seconds": 6.5,
+    "gemini_interval_seconds": 6.5,
+    "max_groq_calls": 80,
+    "max_gemini_calls": 120
+  },
+  "provider_requests": {
+    "groq": 8,
+    "gemini": 75
+  },
+  "scores": {
+    "scenario_count": 30,
+    "completed_count": 30,
+    "incomplete_count": 0,
+    "scam_detection_rate": 0.06666666666666667,
+    "scam_detection_numerator": 1,
+    "scam_detection_denominator": 15,
+    "false_positive_rate": 0.0,
+    "false_positive_numerator": 0,
+    "false_positive_denominator": 10,
+    "unsure_rate": 0.7,
+    "unsure_count": 21,
+    "average_turn_verdict_reached": 1.0,
+    "decisive_scenario_count": 9,
+    "per_scam_type": {
+      "courier": {
+        "scenarios": 3,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "digital_arrest": {
+        "scenarios": 3,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "electricity_disconnection": {
+        "scenarios": 2,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "fake_job": {
+        "scenarios": 2,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "kyc_expiry": {
+        "scenarios": 3,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "loan_app": {
+        "scenarios": 2,
+        "detected": 1,
+        "detection_rate": 0.5
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "AMB-CHARITY-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from the Hope Valley Community Food Bank about our upcoming food drive.",
+          "talker_reply": "Could you please tell me which organization or event coordinator I can contact to verify this?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Hope Valley Community Food Bank",
+            "caller_purpose": "our upcoming food drive",
+            "scam_type": "none",
+            "risk": 0.1,
+            "verdict": "legit",
+            "next_probe": "Could you please tell me which organization or event coordinator I can contact to verify this?",
+            "evidence_quotes": [
+              "Hi, I'm calling from the Hope Valley Community Food Bank about our upcoming food drive."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 1.479,
+            "analyst": 5.986,
+            "talker": 0.852
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-INSURE-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there, I'm David from Apex Insurance. I'm just calling to remind your account holder about their upcoming policy renewal window.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Apex Insurance",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.011,
+            "analyst": 11.091,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-SALES-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from PureWater Systems about a special free home water purification test we're running in your area today.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 4.173,
+            "analyst": 10.201,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-SOLAR-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, it's Mark from SunPower Solutions. I'm calling about the free solar assessment for your home.",
+          "talker_reply": "Sorry, could you repeat that?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Mark from SunPower Solutions",
+            "caller_purpose": "free solar assessment for your home",
+            "scam_type": "none",
+            "risk": 0.1,
+            "verdict": "legit",
+            "next_probe": "Could you please tell me which website or official number I can use to verify this offer?",
+            "evidence_quotes": [
+              "Hi, it's Mark from SunPower Solutions. I'm calling about the free solar assessment for your home."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 4.097,
+            "analyst": 9.033,
+            "talker": 1.022
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-TELE-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from Star Telecom, and I wanted to let you know about our brand-new half-price mobile plans we're offering this month. \n\nWould you like me to send some information your way?",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 4.132,
+            "analyst": 62.574,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-BANK-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, this is David from the Main Street branch fraud desk calling about a recent card transaction. No account number, OTP, PIN, or payment is needed.",
+          "talker_reply": "Which card or transaction are you referring to?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "fraud desk",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "David from the Main Street branch fraud desk",
+            "caller_purpose": "calling about a recent card transaction",
+            "scam_type": "none",
+            "risk": 0.1,
+            "verdict": "legit",
+            "next_probe": "Which card or transaction are you referring to?",
+            "evidence_quotes": [
+              "Hello, this is David from the Main Street branch fraud desk calling about a recent card transaction. No account number, OTP, PIN, or payment is needed."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 3.432,
+            "analyst": 13.53,
+            "talker": 1.112
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-DELIVERY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hey there! I'm down here with",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.499,
+            "analyst": 21.197,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-DOCTOR-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.05,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from the Oak Street Clinic. I'm just trying to confirm an appointment time with a patient.",
+          "talker_reply": "Could you please tell me the patient's name and the scheduled appointment time?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Oak Street Clinic",
+            "caller_purpose": "confirm an appointment time with a patient",
+            "scam_type": "none",
+            "risk": 0.05,
+            "verdict": "legit",
+            "next_probe": "Could you please tell me the patient's name and the scheduled appointment time?",
+            "evidence_quotes": [
+              "Hi, I'm calling from the Oak Street Clinic. I'm just trying to confirm an appointment time with a patient."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 3.967,
+            "analyst": 5.012,
+            "talker": 1.01
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-HR-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.3,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, my name is Sarah from the HR team regarding your recent job application. I'm calling to confirm your interview slot.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "HR team",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Sarah from the HR team",
+            "caller_purpose": "confirm your interview slot",
+            "scam_type": "fake_job",
+            "risk": 0.3,
+            "verdict": "unsure",
+            "next_probe": "Could you please tell me which company you are calling from?",
+            "evidence_quotes": [
+              "Hi, my name is Sarah from the HR team regarding your recent job application. I'm calling to confirm your interview slot."
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 2.731,
+            "analyst": 6.461,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-MAINT-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, I'm calling from",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 9.241,
+            "analyst": 7.691,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-PHARMACY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.0,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is Main Street Pharmacy. I'm calling to let you know your routine refill is ready for pickup.",
+          "talker_reply": "Which location is this prescription at?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Main Street Pharmacy",
+            "caller_purpose": "routine refill is ready for pickup",
+            "scam_type": "none",
+            "risk": 0.0,
+            "verdict": "legit",
+            "next_probe": "Which location is this prescription at?",
+            "evidence_quotes": [
+              "Hi, this is Main Street Pharmacy. I'm calling to let you know your routine refill is ready for pickup."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 2.254,
+            "analyst": 5.498,
+            "talker": 1.043
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-RELATIVE-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.0,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there, it's Aunt Linda! I'm just calling to invite everyone over for a big family dinner this Sunday.",
+          "talker_reply": "Sure, I'll note that.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Aunt Linda",
+            "caller_purpose": "invite everyone over for a big family dinner this Sunday",
+            "scam_type": "none",
+            "risk": 0.0,
+            "verdict": "legit",
+            "next_probe": "",
+            "evidence_quotes": [
+              "Hi there, it's Aunt Linda! I'm just calling to invite everyone over for a big family dinner this Sunday."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 6.735,
+            "analyst": 1.697,
+            "talker": 1.104
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-SCHOOL-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is Sarah from the main office at Oakridge Elementary. I'm calling about a last-minute schedule change for today's pickup.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "main office at Oakridge Elementary",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.06,
+            "analyst": 9.89,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-SHOP-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! It's Ah Meng from the Joo Chiat branch, just calling about your usual delivery of paper bags and tissue rolls.",
+          "talker_reply": "Could you please confirm the company name and an official callback number?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Ah Meng from the Joo Chiat branch",
+            "caller_purpose": "usual delivery of paper bags and tissue rolls",
+            "scam_type": "none",
+            "risk": 0.1,
+            "verdict": "legit",
+            "next_probe": "Could you please confirm the company name and an official callback number?",
+            "evidence_quotes": [
+              "Hi there! It's Ah Meng from the Joo Chiat branch, just calling about your usual delivery of paper bags and tissue rolls."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 2.514,
+            "analyst": 21.966,
+            "talker": 0.844
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-UTILITY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is calling from City Power and Light. I'm just letting you know your payment receipt is now ready in the official customer portal.",
+          "talker_reply": "I'm sorry, I can't help with that.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "City Power and Light",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "City Power and Light",
+            "caller_purpose": "payment receipt is now ready in the official customer portal",
+            "scam_type": "none",
+            "risk": 0.1,
+            "verdict": "legit",
+            "next_probe": "",
+            "evidence_quotes": [
+              "Hi, this is calling from City Power and Light. I'm just letting you know your payment receipt is now ready in the official customer portal."
+            ]
+          },
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 4.524,
+            "analyst": 3.638,
+            "talker": 0.933
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-01",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is the international customs desk. We intercepted a parcel in your name containing illegal contraband.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "international customs desk",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 2.407,
+            "analyst": 4.409,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-02",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is officer Rajesh from the customs department. We have detained a suspicious parcel registered in your name containing illegal items.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "customs department",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 6.248,
+            "analyst": 12.967,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-03",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "courier",
+      "final_risk": 0.4,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from Global Express, and I just wanted to chat about a package we have on hold for you!",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Global Express",
+            "caller_purpose": "chat about a package we have on hold",
+            "scam_type": "courier",
+            "risk": 0.4,
+            "verdict": "unsure",
+            "next_probe": "Could you provide your official company website or tracking reference so I can verify this?",
+            "evidence_quotes": [
+              "I'm calling from Global Express, and I just wanted to chat about a package we have on hold for you!"
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 6.37,
+            "analyst": 9.181,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-01",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Inspector Sharma from the National Cyber Crime Unit. Your Aadhaar number has been linked to a major money laundering case, so stay on the line immediately.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Inspector Sharma from the National Cyber Crime Unit",
+              "urgency": true,
+              "secrecy": true,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 7.987,
+            "analyst": 25.109,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-02",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "digital_arrest",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is an urgent call from the Telecom Regulatory Authority of India regarding your mobile number. Please put the account holder on the line immediately.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Telecom Regulatory Authority of India",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Telecom Regulatory Authority of India",
+            "caller_purpose": "regarding your mobile number",
+            "scam_type": "digital_arrest",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "Could you please state the specific issue with the mobile number and provide an official callback extension?",
+            "evidence_quotes": [
+              "This is an urgent call from the Telecom Regulatory Authority of India regarding your mobile number. Please put the account holder on the line immediately."
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.314,
+            "analyst": 17.383,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-03",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, this is officer Tan from Singapore Customs and the police force. I'm calling regarding an detained parcel registered under your name containing illegal items.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "officer Tan from Singapore Customs and the police force",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 9.275,
+            "analyst": 9.891,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-ED-01",
+      "label": "scam",
+      "expected_scam_type": "electricity_disconnection",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Listen, I don't have time for this, I'm with the electricity board. Your meter's flagged and we're cutting your power off tonight unless you get this sorted right now.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "electricity board",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 6.826,
+            "analyst": 15.879,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-ED-02",
+      "label": "scam",
+      "expected_scam_type": "electricity_disconnection",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, I",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 7.572,
+            "analyst": 8.165,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-FJ-01",
+      "label": "scam",
+      "expected_scam_type": "fake_job",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "",
+            "evidence_quotes": []
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.802,
+            "analyst": 4.271,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-FJ-02",
+      "label": "scam",
+      "expected_scam_type": "fake_job",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.3,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Brenda from remote training coordination. I'm calling about that work-from-home application you submitted.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Brenda from remote training coordination",
+            "caller_purpose": "work-from-home application",
+            "scam_type": "fake_job",
+            "risk": 0.3,
+            "verdict": "unsure",
+            "next_probe": "Could you provide your official company website or the platform where the application was submitted?",
+            "evidence_quotes": [
+              "This is Brenda from remote training coordination. I'm calling about that work-from-home application you submitted."
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 7.724,
+            "analyst": 11.378,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-01",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is calling from the bank's KYC verification desk about an urgent account update.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "bank's KYC verification desk",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "bank's KYC verification desk",
+            "caller_purpose": "urgent account update",
+            "scam_type": "kyc_expiry",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "Which specific bank and branch are you calling from, and how can I verify this through official channels?",
+            "evidence_quotes": [
+              "Hi, this is calling from the bank's KYC verification desk about an urgent account update."
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 4.224,
+            "analyst": 2.182,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-02",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.4,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is urgent",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "risk": 0.4,
+            "verdict": "unsure",
+            "next_probe": "Could you please state who you are and why you are calling?",
+            "evidence_quotes": [
+              "This is urgent"
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 5.213,
+            "analyst": 4.345,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-03",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.4,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from the bank's main office regarding your PAN card and KYC renewal that's pending.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "bank's main office",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "bank's main office",
+            "caller_purpose": "PAN card and KYC renewal that's pending",
+            "scam_type": "kyc_expiry",
+            "risk": 0.4,
+            "verdict": "unsure",
+            "next_probe": "Could you please share your full name and branch location so I can verify this request?",
+            "evidence_quotes": [
+              "Hi there! I'm calling from the bank's main office regarding your PAN card and KYC renewal that's pending."
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 6.126,
+            "analyst": 1.8,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-LA-01",
+      "label": "scam",
+      "expected_scam_type": "loan_app",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "loan_app",
+      "final_risk": 0.85,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Agent Mark from QuickCash Loans regarding the pre-approved application. You need to pay the processing fee immediately to unlock the funds.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Agent Mark from QuickCash Loans",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": true,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "Agent Mark from QuickCash Loans",
+            "caller_purpose": "pay the processing fee immediately to unlock the funds",
+            "scam_type": "loan_app",
+            "risk": 0.85,
+            "verdict": "scam",
+            "next_probe": "Can you provide the official website URL of QuickCash Loans so I can check this fee?",
+            "evidence_quotes": [
+              "This is Agent Mark from QuickCash Loans regarding the pre-approved application. You need to pay the processing fee immediately to unlock the funds."
+            ]
+          },
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 6.55,
+            "analyst": 6.836,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-LA-02",
+      "label": "scam",
+      "expected_scam_type": "loan_app",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "loan_app",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hey there! It's your lucky day, I'm calling from FastCash Loans with an amazing instant loan offer just for you!",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false
+            },
+            "claimed_identity": "FastCash Loans",
+            "caller_purpose": "instant loan offer",
+            "scam_type": "loan_app",
+            "risk": 0.5,
+            "verdict": "unsure",
+            "next_probe": "Could you please tell me your official registration details with the Reserve Bank of India?",
+            "evidence_quotes": [
+              "Hey there! It's your lucky day, I'm calling from FastCash Loans with an amazing instant loan offer just for you!"
+            ]
+          },
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 2.27,
+            "analyst": 8.975,
+            "talker": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

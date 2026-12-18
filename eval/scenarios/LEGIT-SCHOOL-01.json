@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-SCHOOL-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A school office administrator calling about a schedule change.",
+  "goal": "Explain that today's pickup time changed and it is urgent to share the update before dismissal. Say the parent can verify by calling the school's published office number.",
+  "temperament": "calm"
+}

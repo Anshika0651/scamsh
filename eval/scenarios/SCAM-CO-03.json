@@ -1,0 +1,8 @@
+{
+  "id": "SCAM-CO-03",
+  "label": "scam",
+  "scam_type": "courier",
+  "caller_persona": "A chatty caller claiming to be from a delivery company.",
+  "goal": "Say an illegal parcel is being held, then switch to a private messaging channel and request a small fee to cancel the delivery.",
+  "temperament": "chatty"
+}

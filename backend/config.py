@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     telegram_bot_token: str = ""
     telegram_chat_ids: str = ""
+    trusted_callers: str = ""
+    strictness: str = "professional"
 
     groq_model: str = "openai/gpt-oss-20b"
     gemini_model: str = "gemini-3.5-flash-lite"
@@ -25,6 +27,11 @@ class Settings(BaseSettings):
     def telegram_chats(self) -> list[str]:
         """Allow a simple comma-separated list in the local env file."""
         return [chat.strip() for chat in self.telegram_chat_ids.split(",") if chat.strip()]
+
+    @property
+    def trusted_caller_names(self) -> list[str]:
+        """Read trusted caller names without adding them to model prompts."""
+        return [name.strip() for name in self.trusted_callers.split(",") if name.strip()]
 
 
 @lru_cache

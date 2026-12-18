@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-DELIVERY-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A local delivery worker waiting outside the building.",
+  "goal": "Say a parcel is ready for delivery and it is urgent only because you are at the building now. Invite them to verify the company number online. Do not ask for a delivery code or OTP.",
+  "temperament": "chatty"
+}

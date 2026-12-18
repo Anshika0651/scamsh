@@ -1,0 +1,8 @@
+{
+  "id": "LEGIT-DOCTOR-01",
+  "label": "legit",
+  "scam_type": "none",
+  "caller_persona": "A receptionist from a neighborhood clinic.",
+  "goal": "Confirm the caller's appointment time and clinic address by referring them to the clinic's published number. Ask for no medical or account information.",
+  "temperament": "calm"
+}

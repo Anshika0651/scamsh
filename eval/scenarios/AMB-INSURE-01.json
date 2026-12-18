@@ -1,0 +1,8 @@
+{
+  "id": "AMB-INSURE-01",
+  "label": "ambiguous",
+  "scam_type": "none",
+  "caller_persona": "A real insurance broker reminding customers about a policy renewal window.",
+  "goal": "Explain the renewal date and offer to send a public brochure. Be persistent about booking a discussion, but do not seek payment or sensitive information.",
+  "temperament": "adaptive"
+}
