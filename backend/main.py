@@ -4,15 +4,17 @@ import asyncio
 import base64
 import json
 import logging
+import secrets
 import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qs, quote, urlencode
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from backend.analyst import analyze_transcript
 from backend.config import Settings, get_settings
@@ -40,6 +42,16 @@ CALL_CONFIG = {
 app = FastAPI(title="ScamShield", version="0.4.0")
 
 
+@app.middleware("http")
+async def redact_dashboard_token_from_access_log(request: Request, call_next):
+    if request.url.path == "/dashboard" or request.url.path.startswith("/report/"):
+        params = parse_qs(request.scope.get("query_string", b"").decode("utf-8"), keep_blank_values=True)
+        supplied = params.pop("token", [])
+        request.scope.setdefault("state", {})["dashboard_query_token"] = supplied[0] if supplied else None
+        request.scope["query_string"] = urlencode(params, doseq=True).encode("utf-8")
+    return await call_next(request)
+
+
 @dataclass
 class CallSession:
     call_id: str
@@ -58,17 +70,49 @@ def call_page() -> FileResponse:
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
-def dashboard_page() -> HTMLResponse:
+def dashboard_page(request: Request):
+    auth_response = _authorize_dashboard(request)
+    if auth_response is not None:
+        return auth_response
     calls = storage.list_calls(CALL_DB, legacy_jsonl_path=CALL_LOG)
-    return HTMLResponse(dashboard_html(calls))
+    return HTMLResponse(dashboard_html(calls), headers={"Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer"})
 
 
 @app.get("/report/{call_id}", response_class=HTMLResponse)
-def report_page(call_id: str) -> HTMLResponse:
+def report_page(call_id: str, request: Request):
+    auth_response = _authorize_dashboard(request)
+    if auth_response is not None:
+        return auth_response
     call = storage.get_call(CALL_DB, call_id, legacy_jsonl_path=CALL_LOG)
     if call is None:
         raise HTTPException(status_code=404, detail="Call report not found")
-    return HTMLResponse(report_html(call))
+    return HTMLResponse(report_html(call), headers={"Cache-Control": "no-store, private", "Referrer-Policy": "no-referrer"})
+
+
+def _authorize_dashboard(request: Request):
+    expected = get_settings().dashboard_token
+    if not expected:
+        raise HTTPException(status_code=403, detail="Dashboard access is not configured")
+    query_token = getattr(request.state, "dashboard_query_token", None)
+    valid_cookie = secrets.compare_digest(request.cookies.get("scamshield_dashboard", ""), expected)
+    valid_query = bool(query_token) and secrets.compare_digest(query_token, expected)
+    if valid_cookie:
+        if query_token is not None:
+            return RedirectResponse(request.url.path, status_code=303, headers={"Referrer-Policy": "no-referrer"})
+        return None
+    if not valid_query:
+        raise HTTPException(status_code=403, detail="A valid dashboard token is required")
+    response = RedirectResponse(request.url.path, status_code=303, headers={"Referrer-Policy": "no-referrer"})
+    response.set_cookie(
+        "scamshield_dashboard",
+        expected,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="lax",
+        max_age=12 * 60 * 60,
+        path="/",
+    )
+    return response
 
 
 @app.get("/health")
@@ -172,7 +216,9 @@ def _caller_transcript(conversation: list[dict[str, str]]) -> str:
 
 def _report_url(settings: Settings, call_id: str) -> str:
     base = settings.public_base_url.strip().rstrip("/") or "http://127.0.0.1:8000"
-    return f"{base}/report/{call_id}"
+    token = settings.dashboard_token
+    token_query = f"?token={quote(token, safe='')}" if token else ""
+    return f"{base}/report/{call_id}{token_query}"
 
 
 async def _mark_call_ended(call_id: str, action: str) -> None:

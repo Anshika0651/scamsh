@@ -44,3 +44,8 @@
 - **What broke:** The storage smoke check could not remove its temporary database because the SQLite file remained locked after requests completed.
 - **Why:** SQLite's connection context manager commits or rolls back but does not close the connection.
 - **What changed:** Added an explicit database session context manager that commits or rolls back and always closes each connection.
+
+## 2026-12-19 — Call reports need access protection
+- **What broke:** The dashboard and reports expose caller transcripts, claimed identities, and analyst evidence, which are private call data.
+- **Why:** Phase 4 initially added report routes without authentication.
+- **What changed:** `/dashboard` and `/report/{call_id}` now require `DASHBOARD_TOKEN` through the query string or an HttpOnly cookie. Telegram report links include the token, while `/call` remains public and does not load stored data.
