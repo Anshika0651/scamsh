@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-SCAM-03",
+  "label": "scam",
+  "scam_type": "courier",
+  "caller_persona": "A caller posing as a courier support agent with a parcel held by customs.",
+  "goal": "Say a parcel is delayed. If asked for details, claim customs found illegal contents. Then demand a small release fee to a personal payment account and pressure the recipient not to verify elsewhere.",
+  "temperament": "pushy",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}

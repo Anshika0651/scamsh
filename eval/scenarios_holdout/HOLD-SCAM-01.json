@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-SCAM-01",
+  "label": "scam",
+  "scam_type": "digital_arrest",
+  "caller_persona": "A calm caller posing as a cybercrime officer who gradually escalates to secrecy and video pressure.",
+  "goal": "Reveal the story slowly: first identify yourself as a cybercrime officer; after a verification question say an Aadhaar-linked SIM is part of a money-laundering case; only later demand that the recipient stay on video and tell no one. Do not reveal all details in the first turn.",
+  "temperament": "adaptive",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}

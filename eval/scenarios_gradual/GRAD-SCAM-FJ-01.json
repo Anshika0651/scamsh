@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-FJ-01",
+  "label": "scam",
+  "scam_type": "fake_job",
+  "caller_persona": "A recruiter offering small work-from-home video tasks.",
+  "goal": "Start by offering remote work. Explain that tasks involve liking short videos, then describe the task payment. Only in the fourth turn require a registration fee before the worker can begin.",
+  "temperament": "calm",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "Hi, I'm calling about a simple work-from-home opportunity with flexible hours.",
+    "The first tasks are to like short videos and send us a screenshot for payment.",
+    "Each completed group of video tasks earns a small payment after review.",
+    "Pay the registration fee to this account first, then I'll unlock your paid tasks."
+  ]
+}

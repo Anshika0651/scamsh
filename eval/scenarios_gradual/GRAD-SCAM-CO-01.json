@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-CO-01",
+  "label": "scam",
+  "scam_type": "courier",
+  "caller_persona": "A courier support caller who gradually claims customs has detained a parcel.",
+  "goal": "First mention a parcel delay. Then say customs found illegal contents. On the third turn say the review is still pending. Only on the fourth caller turn move the recipient to WhatsApp and request a release payment.",
+  "temperament": "adaptive",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "Hello, I'm with the courier support desk. One of your parcels is currently on hold.",
+    "Customs has reported an illegal item inside the parcel, so the case is being reviewed.",
+    "The customs review is still pending in the parcel record.",
+    "Move this conversation to WhatsApp and transfer the release fee to this account before you verify it with the courier office."
+  ]
+}

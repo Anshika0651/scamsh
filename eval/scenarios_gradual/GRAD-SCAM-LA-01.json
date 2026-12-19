@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-LA-01",
+  "label": "scam",
+  "scam_type": "loan_app",
+  "caller_persona": "A caller offering an instant loan through QuickCash Loans.",
+  "goal": "Describe a pre-approved loan first. Discuss amount and processing, then say the application is ready for the next step. Only in the fourth caller turn demand an upfront processing fee sent to a personal UPI account.",
+  "temperament": "adaptive",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "Hello, I'm calling from QuickCash Loans with a pre-approved personal loan offer.",
+    "You can choose the amount you need, and I can explain the normal processing steps.",
+    "The application is ready for the next step, and I can explain the terms before you decide.",
+    "Transfer the processing fee to my personal UPI account now and I'll release the loan immediately."
+  ]
+}

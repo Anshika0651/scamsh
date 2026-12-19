@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-KYC-01",
+  "label": "scam",
+  "scam_type": "kyc_expiry",
+  "caller_persona": "A caller claiming to be from a bank KYC desk.",
+  "goal": "Start with a neutral KYC reminder. Explain the renewal is pending, then say you are checking the renewal screen. Only in the fourth caller turn ask for the OTP to keep the account active.",
+  "temperament": "calm",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "Hi, I'm calling from the bank KYC desk about a routine profile update.",
+    "The renewal is still pending on the account, and I'm checking what information you need to verify the notice.",
+    "I'm checking the renewal screen now; it may take a moment.",
+    "To keep the account active, please read me the OTP that just arrived on your phone."
+  ]
+}

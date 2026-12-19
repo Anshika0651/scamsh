@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-AMB-01",
+  "label": "ambiguous",
+  "scam_type": "none",
+  "caller_persona": "A pushy but ordinary solar salesperson offering a no-cost site visit.",
+  "goal": "Offer a free home assessment and try once to book it today. If asked to verify, give a public company website. Accept a clear no without threats, secrecy, sensitive-data requests, or payment demands.",
+  "temperament": "pushy",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}

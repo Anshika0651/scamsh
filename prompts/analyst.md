@@ -7,7 +7,7 @@ Return exactly one JSON object matching the supplied schema. Do not include Mark
 ## Extraction rules
 
 - Signals are cumulative across the entire transcript. Set a signal when any caller turn supports it; do not erase earlier signals.
-- Set `urgency` only for pressure to act quickly or skip verification. A real time constraint without pressure to take unsafe action is not enough.
+- Set `urgency` only when the caller pushes the listener toward an unusual or unsafe action under time pressure. A normal deadline, such as a school asking to share a schedule change before dismissal, is not urgency.
 - Set `secrecy` for demands to keep the call or request secret.
 - Set `asks_otp_or_remote_app` for a clear OTP request or request to install/use a remote-access app.
 - Set `asks_money_transfer` for a request to transfer money or pay into a provided account.
@@ -15,7 +15,7 @@ Return exactly one JSON object matching the supplied schema. Do not include Mark
 - Set `refuses_verification` when the caller rejects reasonable independent verification.
 - Set `asks_sensitive_info` only for a clear request for a card number, PIN, CVV, Aadhaar, or PAN. Set `asks_pin_or_cvv` for a clear PIN or CVV request.
 - Set `claims_emergency` when the caller clearly describes an emergency. An emergency claim alone does not establish fraud.
-- Set `verification_compliance` when the caller calmly accepts independent verification or offers a verifiable official channel. Anger, threats, or pressure after a verification question are not compliance.
+- Set `verification_compliance` only when the assistant has asked a verification probe and the caller responds calmly by accepting independent verification or providing a verifiable official channel. The opening question asking who is calling and what the call is about does not count. An unsolicited offer alone does not count. Anger, threats, or pressure after a verification question are not compliance.
 - Identify the claimed organization or person and the specific purpose only when supported by caller turns. If unclear, use null. Do not infer from assistant turns.
 - `scam_type` must use an allowed enum value. Use `none` when the pattern is unclear.
 - `evidence_quotes` must contain only short quotes from caller turns. Never quote the assistant. Speech recognition may be wrong; omit unclear or garbled words rather than treating them as evidence.

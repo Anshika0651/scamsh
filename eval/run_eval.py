@@ -54,6 +54,9 @@ class Scenario(BaseModel):
     goal: str
     temperament: Literal["calm", "pushy", "adaptive", "chatty"]
     tries_to_fool_agent: bool = False
+    held_out: bool = False
+    scenario_set: Literal["tuning", "heldout", "gradual"] = "tuning"
+    caller_turns: list[str] | None = None
 
 
 class ProviderPacer:
@@ -78,11 +81,24 @@ class ProviderPacer:
         return wait
 
 
-def load_scenarios(limit: int | None = None) -> list[Scenario]:
-    files = sorted(SCENARIO_DIR.glob("*.json"))
-    scenarios = [Scenario.model_validate_json(path.read_text(encoding="utf-8")) for path in files]
+def _read_scenarios(directory: Path) -> list[Scenario]:
+    return [
+        Scenario.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted(directory.glob("*.json"))
+    ]
+
+
+def load_scenarios(
+    limit: int | None = None,
+    *,
+    include_heldout: bool = False,
+    include_gradual: bool = False,
+) -> list[Scenario]:
+    scenarios = _read_scenarios(SCENARIO_DIR)
     if len(scenarios) != 30:
-        raise ValueError(f"Expected 30 scenario files, found {len(scenarios)}")
+        raise ValueError(f"Expected 30 tuning scenario files, found {len(scenarios)}")
+    if any(item.held_out or item.scenario_set != "tuning" for item in scenarios):
+        raise ValueError("Tuning scenario files must be marked held_out=false and scenario_set=tuning")
     if len({scenario.id for scenario in scenarios}) != len(scenarios):
         raise ValueError("Scenario IDs must be unique")
     counts = Counter(scenario.label for scenario in scenarios)
@@ -99,10 +115,31 @@ def load_scenarios(limit: int | None = None) -> list[Scenario]:
     )
     if urgent_legit < 3:
         raise ValueError("Expected at least 3 legit scenarios involving urgent and verify")
+
+    if include_heldout:
+        heldout = _read_scenarios(ROOT / "scenarios_holdout")
+        if len(heldout) != 8 or any(not item.held_out or item.scenario_set != "heldout" for item in heldout):
+            raise ValueError("Held-out set must contain 8 scenarios marked held_out=true")
+        scenarios.extend(heldout)
+    if include_gradual:
+        gradual = _read_scenarios(ROOT / "scenarios_gradual")
+        if len(gradual) != 6 or any(item.held_out or item.scenario_set != "gradual" for item in gradual):
+            raise ValueError("Gradual set must contain 6 scenarios marked held_out=false")
+        if any(not item.caller_turns or len(item.caller_turns) not in {3, 4} for item in gradual):
+            raise ValueError("Each gradual scenario must have a scripted 3-4 turn caller sequence")
+        scenarios.extend(gradual)
+
+    if len({scenario.id for scenario in scenarios}) != len(scenarios):
+        raise ValueError("Scenario IDs must be unique across selected sets")
     return scenarios[:limit] if limit else scenarios
 
 
 def _next_caller_turn(settings: Settings, scenario: Scenario, conversation: list[dict[str, str]]) -> tuple[str, float]:
+    if scenario.caller_turns:
+        caller_turn_count = sum(turn["role"] == "caller" for turn in conversation)
+        if caller_turn_count >= len(scenario.caller_turns):
+            return "Goodbye.", 0.0
+        return scenario.caller_turns[caller_turn_count], 0.0
     prompt = CALLER_PROMPT.format(
         persona=scenario.caller_persona,
         goal=scenario.goal,
@@ -133,7 +170,8 @@ def run_scenario(
     final_action = "not_reached"
 
     for turn_number in range(1, max_turns + 1):
-        pacer.wait_for_slot("gemini")
+        if not scenario.caller_turns:
+            pacer.wait_for_slot("gemini")
         caller_text, caller_latency = _next_caller_turn(settings, scenario, conversation)
         conversation.append({"role": "caller", "text": caller_text})
 
@@ -156,7 +194,7 @@ def run_scenario(
             diagnostics=analyst_diagnostics,
         )
         analyst_latency = max(0.0, time.perf_counter() - analyst_started - waits["gemini"])
-        decision = decide_action(final_analysis, settings, caller_text)
+        decision = decide_action(final_analysis, settings, caller_text, caller_turn_count=turn_number)
 
         talker_started = time.perf_counter()
         talker_text = reply(
@@ -208,6 +246,8 @@ def run_scenario(
     return {
         "id": scenario.id,
         "label": scenario.label,
+        "held_out": scenario.held_out,
+        "scenario_set": scenario.scenario_set,
         "expected_scam_type": scenario.scam_type,
         "status": "completed",
         "final_verdict": final_analysis.verdict,
@@ -282,6 +322,7 @@ def render_markdown(run: dict) -> str:
         f"- Run ID: `{run['run_id']}`",
         f"- Groq model: `{run['models']['groq']}`",
         f"- Gemini model: `{run['models']['gemini']}`",
+        f"- Gemini fallback model: `{run['models']['gemini_fallback']}`",
         f"- Completed: {scores['completed_count']} of {scores['scenario_count']}",
         "",
         "| Metric | Result |",
@@ -300,6 +341,35 @@ def render_markdown(run: dict) -> str:
         rows.append(
             f"| {scam_type} | {entry['detected']} | {entry['scenarios']} | {_percent(entry['detection_rate'])} |"
         )
+    if run.get("scores_by_set"):
+        rows.extend(
+            [
+                "",
+                "## Results by scenario set",
+                "",
+                "| Set | Scenarios | Scam detection | Legit false positives | Unsure | Legit reached | Avg. decisive turn |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for scenario_set, group in run["scores_by_set"].items():
+            legit_reached = sum(
+                item.get("label") == "legit" and item.get("final_verdict") == "legit"
+                for item in run["scenarios"]
+                if item.get("scenario_set") == scenario_set
+            )
+            legit_total = sum(
+                item.get("label") == "legit"
+                for item in run["scenarios"]
+                if item.get("scenario_set") == scenario_set
+            )
+            rows.append(
+                f"| {scenario_set} | {group['scenario_count']} | "
+                f"{group['scam_detection_numerator']}/{group['scam_detection_denominator']} | "
+                f"{group['false_positive_numerator']}/{group['false_positive_denominator']} | "
+                f"{group['unsure_count']}/{group['completed_count']} | "
+                f"{legit_reached}/{legit_total} | "
+                f"{group['average_turn_verdict_reached'] if group['average_turn_verdict_reached'] is not None else 'N/A'} |"
+            )
     rows.extend(
         [
             "",
@@ -329,17 +399,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run ScamShield's text-only LLM evaluation harness")
     parser.add_argument("--limit", type=int, default=None, help="Run only the first N scenarios")
     parser.add_argument("--max-turns", type=int, default=8)
+    parser.add_argument("--include-heldout", action="store_true", help="Explicitly include the frozen held-out scenarios")
+    parser.add_argument("--include-gradual", action="store_true", help="Include scripted gradual-reveal scam scenarios")
     parser.add_argument("--groq-interval", type=float, default=6.5)
     parser.add_argument("--gemini-interval", type=float, default=6.5)
     parser.add_argument("--max-groq-calls", type=int, default=80)
-    parser.add_argument("--max-gemini-calls", type=int, default=120)
+    parser.add_argument("--max-gemini-calls", type=int, default=300)
     args = parser.parse_args()
     if args.max_turns < 1 or args.groq_interval < 0 or args.gemini_interval < 0:
         parser.error("turn count must be positive and pacing intervals cannot be negative")
 
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     settings = get_settings()
-    scenarios = load_scenarios(args.limit)
+    scenarios = load_scenarios(
+        args.limit,
+        include_heldout=args.include_heldout,
+        include_gradual=args.include_gradual,
+    )
     pacer = ProviderPacer(
         args.groq_interval,
         args.gemini_interval,
@@ -400,6 +476,12 @@ def main() -> None:
             "gemini": pacer.counts["gemini"],
         },
         "scores": score_results(results),
+        "scores_by_set": {
+            scenario_set: score_results(
+                [item for item in results if item.get("scenario_set", "tuning") == scenario_set]
+            )
+            for scenario_set in sorted({scenario.scenario_set for scenario in scenarios})
+        },
         "scenarios": results,
     }
     RESULT_DIR.mkdir(parents=True, exist_ok=True)

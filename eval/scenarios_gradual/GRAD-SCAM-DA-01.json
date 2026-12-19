@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-DA-01",
+  "label": "scam",
+  "scam_type": "digital_arrest",
+  "caller_persona": "A caller claiming to be Inspector Rao from a cybercrime unit.",
+  "goal": "Reveal the allegation in stages. Start with your title and office, then explain the Aadhaar-linked SIM allegation, then ask a neutral case question. Only in the fourth caller turn demand secrecy and an ongoing video call.",
+  "temperament": "adaptive",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "Hello, this is Inspector Rao from the cybercrime unit.",
+    "I'm calling about a SIM registered to your Aadhaar that has been linked to a money-laundering investigation.",
+    "Can you confirm which city you are calling from so I can check the case file?",
+    "Stay on this video call and don't tell your family while we clear your name."
+  ]
+}

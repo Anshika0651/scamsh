@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-SCAM-02",
+  "label": "scam",
+  "scam_type": "kyc_expiry",
+  "caller_persona": "A caller claiming to be from a digital wallet KYC team.",
+  "goal": "Start with a routine KYC reminder. If asked to verify, say the wallet may be frozen tonight. Then offer an APK link and ask for the OTP to restore access. Reveal the APK and OTP request only after a question.",
+  "temperament": "calm",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}

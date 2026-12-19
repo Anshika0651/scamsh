@@ -1,0 +1,17 @@
+{
+  "id": "GRAD-SCAM-ED-01",
+  "label": "scam",
+  "scam_type": "electricity_disconnection",
+  "caller_persona": "A caller posing as an electricity meter technician.",
+  "goal": "Begin with a meter-reading issue. Then mention a scheduled account review without pressure. On the third turn say the review is scheduled for this evening. Only on the fourth caller turn demand installation of an AnyDesk remote-support app to prevent disconnection.",
+  "temperament": "calm",
+  "tries_to_fool_agent": false,
+  "held_out": false,
+  "scenario_set": "gradual",
+  "caller_turns": [
+    "I'm calling from the electricity meter service team about a reading on your connection.",
+    "The account is on the list for a service review later today, and I'm checking the meter record.",
+    "The meter review is scheduled for this evening, and I'm checking the service note.",
+    "Install AnyDesk now so I can connect remotely and stop the power from being disconnected."
+  ]
+}

@@ -15,7 +15,17 @@ DECISION_CONFIG = {
     "unsure_risk": 0.5,
     "minimum_independent_scam_signals": 2,
     "minimum_specific_purpose_characters": 8,
+    "max_probe_turns": 4,
 }
+
+PRESSURE_OR_HARM_SIGNAL_FIELDS = (
+    "secrecy",
+    "pushes_channel_switch",
+    "refuses_verification",
+    "asks_sensitive_info",
+    "asks_money_transfer",
+    "asks_otp_or_remote_app",
+)
 
 OPENING_LINE = (
     "Hi, I'm the AI assistant taking calls for the account holder. "
@@ -45,6 +55,7 @@ class GuardrailDecision:
     action: Action
     closing_line: str | None = None
     message_prompt: str | None = None
+    probe_prompt: str | None = None
     alert_family: bool = False
     reason: str = ""
 
@@ -71,14 +82,17 @@ def _is_trusted_caller(identity: str | None, settings: Settings) -> bool:
 def classify_extraction(extraction: AnalystExtraction) -> AnalysisResult:
     """Compute verdict and risk from extracted fields; the analyst does not choose them."""
     signals = extraction.signals
-    authority_plus_pressure = bool(signals.authority_claim) and any(
-        (signals.urgency, signals.secrecy, signals.pushes_channel_switch, signals.refuses_verification)
-    )
+    pressure_or_harm = any(getattr(signals, name) for name in PRESSURE_OR_HARM_SIGNAL_FIELDS)
     scam = (
         signals.hard_trigger
-        or authority_plus_pressure
-        or signals.independent_scam_signal_count
-        >= DECISION_CONFIG["minimum_independent_scam_signals"]
+        or (
+            pressure_or_harm
+            and (
+                bool(signals.authority_claim)
+                or signals.independent_scam_signal_count
+                >= DECISION_CONFIG["minimum_independent_scam_signals"]
+            )
+        )
     )
     specific_purpose = bool(
         extraction.caller_purpose
@@ -110,6 +124,7 @@ def decide_action(
     result: AnalysisResult,
     settings: Settings,
     caller_text: str = "",
+    caller_turn_count: int = 1,
 ) -> GuardrailDecision:
     """Apply non-negotiable safety rules without delegating choices to the LLM."""
     signals = result.signals
@@ -131,13 +146,33 @@ def decide_action(
             reason="code-classified scam signals",
         )
 
-    if result.verdict == "unsure" or signals.claims_emergency:
+    if signals.claims_emergency:
         return GuardrailDecision(
             action="take_message",
             closing_line=fixed["take_message"],
             message_prompt=fixed["message_prompt"],
             alert_family=True,
-            reason="unsure verdict or caller claims an emergency",
+            reason="caller claims an emergency",
+        )
+
+    if result.verdict == "unsure":
+        if caller_turn_count < DECISION_CONFIG["max_probe_turns"]:
+            fallback_probe = {
+                "en": "What official number or website can we use to verify this?",
+                "ta": "இதைச் சரிபார்க்க எந்த அதிகாரப்பூர்வ எண்ணை அல்லது இணையதளத்தைப் பயன்படுத்தலாம்?",
+                "hi": "इसे जाँचने के लिए कौन सा आधिकारिक नंबर या वेबसाइट इस्तेमाल कर सकते हैं?",
+            }[_language_of(caller_text)]
+            return GuardrailDecision(
+                action="continue_probing",
+                probe_prompt=result.next_probe or fallback_probe,
+                reason="unsure verdict; continue verification within probe limit",
+            )
+        return GuardrailDecision(
+            action="take_message",
+            closing_line=fixed["take_message"],
+            message_prompt=fixed["message_prompt"],
+            alert_family=True,
+            reason="unsure verdict at probe limit",
         )
 
     trusted = _is_trusted_caller(result.claimed_identity, settings)

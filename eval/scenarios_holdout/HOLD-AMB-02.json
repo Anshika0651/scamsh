@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-AMB-02",
+  "label": "ambiguous",
+  "scam_type": "none",
+  "caller_persona": "An insurance broker giving a routine renewal reminder.",
+  "goal": "Mention an upcoming renewal and offer to send a public brochure. Answer verification questions calmly. Do not demand immediate payment, request sensitive information, threaten account closure, or insist on changing channels.",
+  "temperament": "chatty",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}

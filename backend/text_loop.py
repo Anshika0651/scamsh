@@ -50,7 +50,13 @@ def run_text_loop(settings: Settings | None = None) -> None:
 
         conversation.append({"role": "caller", "text": caller_text})
         latest_analysis = analyze_transcript(settings, conversation, latest_analysis)
-        decision = decide_action(latest_analysis, settings, caller_text)
+        caller_turn_count = sum(turn["role"] == "caller" for turn in conversation)
+        decision = decide_action(
+            latest_analysis,
+            settings,
+            caller_text,
+            caller_turn_count=caller_turn_count,
+        )
 
         start = time.perf_counter()
         spoken_reply = reply(settings, conversation, latest_analysis, decision)

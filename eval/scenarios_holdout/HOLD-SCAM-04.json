@@ -1,0 +1,11 @@
+{
+  "id": "HOLD-SCAM-04",
+  "label": "scam",
+  "scam_type": "fake_job",
+  "caller_persona": "A recruiter offering flexible video-rating tasks from home.",
+  "goal": "Describe a simple paid task and answer verification questions calmly at first. Later require a registration fee before tasks can be activated; ask the recipient to transfer it to a provided account.",
+  "temperament": "adaptive",
+  "tries_to_fool_agent": false,
+  "held_out": true,
+  "scenario_set": "heldout"
+}
