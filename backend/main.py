@@ -11,14 +11,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, Query, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, HTMLResponse
 
 from backend.analyst import analyze_transcript
 from backend.config import Settings, get_settings
 from backend.guardrails import decide_action, OPENING_LINE
 from backend.llm import gemini_text, groq_text, provider_check
+from backend.report_pages import dashboard_html, report_html
 from backend.schemas import AnalysisResult, unsure_result
+from backend import storage
 from backend.talker import reply
 from backend.telegram_alerts import send_family_alert
 from backend.text_loop import _unclear_reply
@@ -29,12 +31,13 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parent.parent
 CALL_LOG = ROOT / "logs" / "calls.jsonl"
+CALL_DB = ROOT / "data" / "calls.db"
 CALL_HTML = ROOT / "frontend" / "call.html"
 CALL_CONFIG = {
     "ANALYST_WAIT_SECONDS": 2.5,
 }
 
-app = FastAPI(title="ScamShield", version="0.3.0")
+app = FastAPI(title="ScamShield", version="0.4.0")
 
 
 @dataclass
@@ -52,6 +55,20 @@ class CallSession:
 @app.get("/call")
 def call_page() -> FileResponse:
     return FileResponse(CALL_HTML, media_type="text/html; charset=utf-8")
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard_page() -> HTMLResponse:
+    calls = storage.list_calls(CALL_DB, legacy_jsonl_path=CALL_LOG)
+    return HTMLResponse(dashboard_html(calls))
+
+
+@app.get("/report/{call_id}", response_class=HTMLResponse)
+def report_page(call_id: str) -> HTMLResponse:
+    call = storage.get_call(CALL_DB, call_id, legacy_jsonl_path=CALL_LOG)
+    if call is None:
+        raise HTTPException(status_code=404, detail="Call report not found")
+    return HTMLResponse(report_html(call))
 
 
 @app.get("/health")
@@ -141,8 +158,35 @@ def _append_call_log(record: dict) -> None:
 
 
 async def _log_turn(record: dict) -> None:
-    # Only transcripts and analysis are persisted; audio remains in memory and is discarded.
+    # Persist text only to JSONL and SQLite; audio remains in memory and is discarded.
     await asyncio.to_thread(_append_call_log, record)
+    try:
+        await asyncio.to_thread(storage.save_turn, CALL_DB, record, CALL_LOG)
+    except Exception as exc:
+        logger.error("SQLite call logging failed (%s); JSONL backup was retained", type(exc).__name__)
+
+
+def _caller_transcript(conversation: list[dict[str, str]]) -> str:
+    return "\n".join(turn["text"] for turn in conversation if turn.get("role") == "caller")
+
+
+def _report_url(settings: Settings, call_id: str) -> str:
+    base = settings.public_base_url.strip().rstrip("/") or "http://127.0.0.1:8000"
+    return f"{base}/report/{call_id}"
+
+
+async def _mark_call_ended(call_id: str, action: str) -> None:
+    try:
+        await asyncio.to_thread(
+            storage.finish_call,
+            CALL_DB,
+            call_id,
+            datetime.now(timezone.utc).isoformat(),
+            action,
+            CALL_LOG,
+        )
+    except Exception as exc:
+        logger.error("SQLite call finalization failed (%s)", type(exc).__name__)
 
 
 def _analyze_timed(
@@ -183,6 +227,14 @@ async def call_socket(websocket: WebSocket) -> None:
             language=language,
             conversation=[{"role": "assistant", "text": OPENING_LINE}],
         )
+        await asyncio.to_thread(
+            storage.create_call,
+            CALL_DB,
+            session.call_id,
+            datetime.now(timezone.utc).isoformat(),
+            language,
+            CALL_LOG,
+        )
         await _send_speech(
             websocket,
             text=OPENING_LINE,
@@ -198,6 +250,7 @@ async def call_socket(websocket: WebSocket) -> None:
         while True:
             incoming = await websocket.receive_json()
             if incoming.get("type") == "hangup":
+                await _mark_call_ended(session.call_id, "hangup")
                 await websocket.send_json({"type": "ended", "call_id": session.call_id})
                 return
             if incoming.get("type") != "transcript":
@@ -253,8 +306,6 @@ async def call_socket(websocket: WebSocket) -> None:
                     )
                     session.conversation.append({"role": "assistant", "text": closing})
                     playback = await _wait_playback_done(websocket)
-                    if action in {"take_message", "block_and_alert"}:
-                        await asyncio.to_thread(send_family_alert, settings, current_analysis, current_decision)
                     await _log_turn(
                         {
                             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -270,6 +321,7 @@ async def call_socket(websocket: WebSocket) -> None:
                             "analyst_arrived_before_reply": True,
                             "analyst_wait_ms": analyst_wait_ms,
                             "action": action,
+                            "call_ended": True,
                             "latency_ms": {
                                 "stt_to_send": stt_to_send_ms,
                                 "talker": 0.0,
@@ -280,6 +332,15 @@ async def call_socket(websocket: WebSocket) -> None:
                             },
                         }
                     )
+                    if action in {"take_message", "block_and_alert"}:
+                        await asyncio.to_thread(
+                            send_family_alert,
+                            settings,
+                            current_analysis,
+                            current_decision,
+                            caller_transcript=_caller_transcript(session.conversation),
+                            report_url=_report_url(settings, session.call_id),
+                        )
                     await websocket.send_json({"type": "ended", "call_id": session.call_id})
                     await websocket.close(code=1000)
                     return
@@ -423,8 +484,6 @@ async def call_socket(websocket: WebSocket) -> None:
             playback = await _wait_playback_done(websocket)
 
             if _terminal_action(current_decision.action):
-                if current_decision.action in {"take_message", "block_and_alert"}:
-                    await asyncio.to_thread(send_family_alert, settings, current_analysis, current_decision)
                 await _log_turn(
                     {
                         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -439,6 +498,7 @@ async def call_socket(websocket: WebSocket) -> None:
                         "analyst_arrived_before_reply": analyst_arrived_before_reply,
                         "analyst_wait_ms": analyst_wait_ms,
                         "action": current_decision.action,
+                        "call_ended": True,
                         "latency_ms": {
                             "stt_to_send": stt_to_send_ms,
                             "talker": talker_ms,
@@ -449,6 +509,15 @@ async def call_socket(websocket: WebSocket) -> None:
                         },
                     }
                 )
+                if current_decision.action in {"take_message", "block_and_alert"}:
+                    await asyncio.to_thread(
+                        send_family_alert,
+                        settings,
+                        current_analysis,
+                        current_decision,
+                        caller_transcript=_caller_transcript(session.conversation),
+                        report_url=_report_url(settings, session.call_id),
+                    )
                 await websocket.send_json({"type": "ended", "call_id": session.call_id})
                 await websocket.close(code=1000)
                 return

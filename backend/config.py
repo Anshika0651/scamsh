@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     telegram_bot_token: str = ""
     telegram_chat_ids: str = ""
+    public_base_url: str = "http://127.0.0.1:8000"
     trusted_callers: str = ""
     strictness: str = "professional"
 

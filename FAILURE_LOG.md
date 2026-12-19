@@ -39,3 +39,8 @@
 - **What broke:** In live calls, a neutral verification probe could play before the analyst returned, followed by a block closing line while the caller was preparing an answer.
 - **Why:** The WebSocket handler sent provisional speech before waiting for the analyst, then applied a terminal result in that same turn after the caller-facing reply had already played. Shared analyst retries could also outlast the reply.
 - **What changed:** The live path now holds speech for up to `ANALYST_WAIT_SECONDS` (2.5 seconds). A timely terminal result sends only its fixed closing line. A late result is stored and applied only when the next caller turn is handled; background work cannot send a closing line or end the call. Per-turn logs record whether the analyst arrived before the reply and the analyst wait time.
+
+## 2026-12-19 — SQLite connection remained open on Windows
+- **What broke:** The storage smoke check could not remove its temporary database because the SQLite file remained locked after requests completed.
+- **Why:** SQLite's connection context manager commits or rolls back but does not close the connection.
+- **What changed:** Added an explicit database session context manager that commits or rolls back and always closes each connection.
