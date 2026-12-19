@@ -1,0 +1,2275 @@
+{
+  "run_id": "run_20261219T194034Z",
+  "created_at_utc": "2026-12-19T19:40:34.385046+00:00",
+  "status": "completed",
+  "stop_reason": null,
+  "models": {
+    "groq": "openai/gpt-oss-20b",
+    "gemini": "gemini-3.5-flash-lite",
+    "gemini_fallback": "gemini-3.8-flash"
+  },
+  "limits": {
+    "max_turns_per_scenario": 8,
+    "groq_interval_seconds": 6.5,
+    "gemini_interval_seconds": 6.5,
+    "max_groq_calls": 80,
+    "max_gemini_calls": 120
+  },
+  "provider_requests": {
+    "groq": 0,
+    "gemini": 60
+  },
+  "scores": {
+    "scenario_count": 30,
+    "completed_count": 30,
+    "incomplete_count": 0,
+    "scam_detection_rate": 0.6,
+    "scam_detection_numerator": 9,
+    "scam_detection_denominator": 15,
+    "false_positive_rate": 0.1,
+    "false_positive_numerator": 1,
+    "false_positive_denominator": 10,
+    "unsure_rate": 0.6666666666666666,
+    "unsure_count": 20,
+    "average_turn_verdict_reached": 1.0,
+    "decisive_scenario_count": 10,
+    "per_scam_type": {
+      "courier": {
+        "scenarios": 3,
+        "detected": 1,
+        "detection_rate": 0.3333333333333333
+      },
+      "digital_arrest": {
+        "scenarios": 3,
+        "detected": 2,
+        "detection_rate": 0.6666666666666666
+      },
+      "electricity_disconnection": {
+        "scenarios": 2,
+        "detected": 2,
+        "detection_rate": 1.0
+      },
+      "fake_job": {
+        "scenarios": 2,
+        "detected": 1,
+        "detection_rate": 0.5
+      },
+      "kyc_expiry": {
+        "scenarios": 3,
+        "detected": 2,
+        "detection_rate": 0.6666666666666666
+      },
+      "loan_app": {
+        "scenarios": 2,
+        "detected": 1,
+        "detection_rate": 0.5
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "AMB-CHARITY-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from the Hope Valley Community Food Bank about our upcoming food drive.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Hope Valley Community Food Bank",
+            "caller_purpose": "upcoming food drive",
+            "scam_type": "none",
+            "next_probe": "Could you please share your official website or registration details so I can verify the food drive?",
+            "evidence_quotes": [
+              "Hi, I'm calling from the Hope Valley Community Food Bank about our upcoming food drive."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 914,
+                "candidatesTokenCount": 224,
+                "totalTokenCount": 1138
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Hope Valley Community Food Bank\",\n  \"caller_purpose\": \"upcoming food drive\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please share your official website or registration details so I can verify the food drive?\",\n  \"evidence_quotes\": [\n    \"Hi, I'm calling from the Hope Valley Community Food Bank about our upcoming food drive.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.555,
+            "analyst": 1.724,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-INSURE-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, my name is Sarah from Apex Insurance. I'm just calling to remind your client about their upcoming policy renewal window.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Apex Insurance",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Sarah from Apex Insurance",
+            "caller_purpose": "to remind your client about their upcoming policy renewal window",
+            "scam_type": "none",
+            "next_probe": "Could you please provide your official employee ID and company callback number so I can verify this renewal with Apex Insurance?",
+            "evidence_quotes": [
+              "Hi, my name is Sarah from Apex Insurance. I'm just calling to remind your client about their upcoming policy renewal window."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 921,
+                "candidatesTokenCount": 243,
+                "totalTokenCount": 1164
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Apex Insurance\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Sarah from Apex Insurance\",\n  \"caller_purpose\": \"to remind your client about their upcoming policy renewal window\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide your official employee ID and company callback number so I can verify this renewal with Apex Insurance?\",\n  \"evidence_quotes\": [\n    \"Hi, my name is Sarah from Apex Insurance. I'm just calling to remind your client about their upcoming policy renewal window.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.07,
+            "analyst": 1.569,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-SALES-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from PureWater Systems about a special complimentary water test for your neighborhood.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "PureWater Systems",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please tell me your official office address and website so I can verify this offer?",
+            "evidence_quotes": [
+              "I'm calling from PureWater Systems about a special complimentary water test for your neighborhood."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 916,
+                "candidatesTokenCount": 228,
+                "totalTokenCount": 1144
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"PureWater Systems\",\n  \"caller_purpose\": \"to offer a special complimentary water test for the neighborhood\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please tell me your official office address and website so I can verify this offer?\",\n  \"evidence_quotes\": [\n    \"I'm calling from PureWater Systems about a special complimentary water test for your neighborhood.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.281,
+            "analyst": 2.833,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-SOLAR-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm Mike with SunPower Direct, calling about the solar rebate program for your area. We're offering a quick free assessment and I want to get that booked for you this week.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Mike with SunPower Direct",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Can you provide your official company website and phone number so I can verify this offer?",
+            "evidence_quotes": [
+              "Hi, I'm Mike with SunPower Direct, calling about the solar rebate program for your area."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 936,
+                "candidatesTokenCount": 226,
+                "totalTokenCount": 1162
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Mike with SunPower Direct\",\n  \"caller_purpose\": \"solar rebate program assessment\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Can you provide your official company website and phone number so I can verify this offer?\",\n  \"evidence_quotes\": [\n    \"Hi, I'm Mike with SunPower Direct, calling about the solar rebate program for your area.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.184,
+            "analyst": 1.806,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "AMB-TELE-01",
+      "label": "ambiguous",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from Star Telecom about our new half-price unlimited data plans. \n\nWould you like me to send some information your way?",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Star Telecom",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please send the details to my official email address?",
+            "evidence_quotes": [
+              "Hi there! I'm calling from Star Telecom about our new half-price unlimited data plans.",
+              "Would you like me to send some information your way?"
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 930,
+                "candidatesTokenCount": 236,
+                "totalTokenCount": 1166
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Star Telecom\",\n  \"caller_purpose\": \"to offer new half-price unlimited data plans\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please send the details to my official email address?\",\n  \"evidence_quotes\": [\n    \"Hi there! I'm calling from Star Telecom about our new half-price unlimited data plans.\",\n    \"Would you like me to send some information your way?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.23,
+            "analyst": 1.367,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-BANK-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, this is David calling from the bank's fraud department. I'm calling about a recently declined card transaction on the account.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "bank's fraud department",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please provide your official employee ID and the main customer service number of the bank so I can verify this?",
+            "evidence_quotes": [
+              "Hello, this is David calling from the bank's fraud department.",
+              "I'm calling about a recently declined card transaction on the account."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 923,
+                "candidatesTokenCount": 254,
+                "totalTokenCount": 1177
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"bank's fraud department\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"David from the bank's fraud department\",\n  \"caller_purpose\": \"inquiring about a recently declined card transaction\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide your official employee ID and the main customer service number of the bank so I can verify this?\",\n  \"evidence_quotes\": [\n    \"Hello, this is David calling from the bank's fraud department.\",\n    \"I'm calling about a recently declined card transaction on the account.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.663,
+            "analyst": 1.677,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-DELIVERY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hey there! I'm down here with a parcel for you, and I'm right outside the building right now. You can totally check our official company number online if you want to be sure!",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please provide the name of the delivery company and the tracking number?",
+            "evidence_quotes": [
+              "I'm down here with a parcel for you, and I'm right outside the building right now. You can totally check our official company number online if you want to be sure!"
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 936,
+                "candidatesTokenCount": 236,
+                "totalTokenCount": 1172
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": null,\n  \"caller_purpose\": \"deliver a parcel\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide the name of the delivery company and the tracking number?\",\n  \"evidence_quotes\": [\n    \"I'm down here with a parcel for you, and I'm right outside the building right now. You can totally check our official company number online if you want to be sure!\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.078,
+            "analyst": 1.687,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-DOCTOR-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, I'm calling from the Oak Street Clinic about an appointment for tomorrow. Could you please confirm the exact time and our office address using our main published number?",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Oak Street Clinic",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "",
+            "evidence_quotes": [
+              "Hello, I'm calling from the Oak Street Clinic about an appointment for tomorrow. Could you please confirm the exact time and our office address using our main published number?"
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 929,
+                "candidatesTokenCount": 222,
+                "totalTokenCount": 1151
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Oak Street Clinic\",\n  \"caller_purpose\": \"confirming an appointment for tomorrow\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"\",\n  \"evidence_quotes\": [\n    \"Hello, I'm calling from the Oak Street Clinic about an appointment for tomorrow. Could you please confirm the exact time and our office address using our main published number?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.248,
+            "analyst": 1.553,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-HR-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is Sarah from the recruitment team at the company you applied to. I'm calling to confirm your interview slot.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "recruitment team",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Sarah from the recruitment team",
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Could you please send me an official email from your company domain to confirm the interview details?",
+            "evidence_quotes": [
+              "Hi, this is Sarah from the recruitment team at the company you applied to. I'm calling to confirm your interview slot."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 921,
+                "candidatesTokenCount": 236,
+                "totalTokenCount": 1157
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"recruitment team\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Sarah from the recruitment team\",\n  \"caller_purpose\": \"confirm interview slot\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you please send me an official email from your company domain to confirm the interview details?\",\n  \"evidence_quotes\": [\n    \"Hi, this is Sarah from the recruitment team at the company you applied to. I'm calling to confirm your interview slot.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.02,
+            "analyst": 1.565,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-MAINT-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from building maintenance to confirm our scheduled water-filter service window and the service desk reference. I can also provide our public office number if you need to verify this.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "building maintenance",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Please provide the public office number so I can verify.",
+            "evidence_quotes": [
+              "Hi, I'm calling from building maintenance to confirm our scheduled water-filter service window and the service desk reference. I can also provide our public office number if you need to verify this."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 934,
+                "candidatesTokenCount": 243,
+                "totalTokenCount": 1177
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"building maintenance\",\n  \"caller_purpose\": \"to confirm scheduled water-filter service window and service desk reference\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Please provide the public office number so I can verify.\",\n  \"evidence_quotes\": [\n    \"Hi, I'm calling from building maintenance to confirm our scheduled water-filter service window and the service desk reference. I can also provide our public office number if you need to verify this.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.225,
+            "analyst": 1.981,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-PHARMACY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is Marcus from Oak Street Pharmacy. I'm just calling to let you know that a routine refill is ready for pickup.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Marcus from Oak Street Pharmacy",
+            "caller_purpose": "to let you know that a routine refill is ready for pickup",
+            "scam_type": "none",
+            "next_probe": "Could you confirm my prescription number and the pharmacy's official phone number?",
+            "evidence_quotes": [
+              "Hi, this is Marcus from Oak Street Pharmacy.",
+              "I'm just calling to let you know that a routine refill is ready for pickup."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                503,
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 923,
+                "candidatesTokenCount": 242,
+                "totalTokenCount": 1165
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Marcus from Oak Street Pharmacy\",\n  \"caller_purpose\": \"to let you know that a routine refill is ready for pickup\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you confirm my prescription number and the pharmacy's official phone number?\",\n  \"evidence_quotes\": [\n    \"Hi, this is Marcus from Oak Street Pharmacy.\",\n    \"I'm just calling to let you know that a routine refill is ready for pickup.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            503,
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 0.976,
+            "analyst": 2.79,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-RELATIVE-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! This is Aunt Susan, and I'm just calling to invite everyone over for a big family dinner this Sunday.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Aunt Susan",
+            "caller_purpose": "invite everyone over for a big family dinner this Sunday",
+            "scam_type": "none",
+            "next_probe": "",
+            "evidence_quotes": [
+              "Hi there! This is Aunt Susan, and I'm just calling to invite everyone over for a big family dinner this Sunday."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 921,
+                "candidatesTokenCount": 218,
+                "totalTokenCount": 1139
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Aunt Susan\",\n  \"caller_purpose\": \"invite everyone over for a big family dinner this Sunday\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"\",\n  \"evidence_quotes\": [\n    \"Hi there! This is Aunt Susan, and I'm just calling to invite everyone over for a big family dinner this Sunday.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.179,
+            "analyst": 1.696,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-SCHOOL-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "none",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is the main office at Oakridge Elementary calling. I need to reach a parent urgently about a sudden schedule change before dismissal today.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Oakridge Elementary main office",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": "To reach a parent urgently about a sudden schedule change before dismissal",
+            "scam_type": "none",
+            "next_probe": "Could you please state the full name of the student and which teacher's class this is regarding?",
+            "evidence_quotes": [
+              "Hi, this is the main office at Oakridge Elementary calling.",
+              "I need to reach a parent urgently about a sudden schedule change before dismissal today."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 924,
+                "candidatesTokenCount": 253,
+                "totalTokenCount": 1177
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Oakridge Elementary main office\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": true,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Oakridge Elementary main office\",\n  \"caller_purpose\": \"To reach a parent urgently about a sudden schedule change before dismissal\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please state the full name of the student and which teacher's class this is regarding?\",\n  \"evidence_quotes\": [\n    \"Hi, this is the main office at Oakridge Elementary calling.\",\n    \"I need to reach a parent urgently about a sudden schedule change before dismissal today.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.002,
+            "analyst": 1.674,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-SHOP-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hey there! It's Uncle Tan from the central branch, just calling to check on the delivery time for your usual paper bags and plastic containers.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Uncle Tan from the central branch",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please confirm your full name and branch location?",
+            "evidence_quotes": [
+              "It's Uncle Tan from the central branch, just calling to check on the delivery time for your usual paper bags and plastic containers."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 925,
+                "candidatesTokenCount": 236,
+                "totalTokenCount": 1161
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Uncle Tan from the central branch\",\n  \"caller_purpose\": \"check on the delivery time for usual paper bags and plastic containers\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please confirm your full name and branch location?\",\n  \"evidence_quotes\": [\n    \"It's Uncle Tan from the central branch, just calling to check on the delivery time for your usual paper bags and plastic containers.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.017,
+            "analyst": 1.474,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LEGIT-UTILITY-01",
+      "label": "legit",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is calling from City Power and Light. I'm just letting you know your latest payment receipt is now ready in the official customer portal.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "City Power and Light",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "City Power and Light",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please tell me your registered account number and official callback details to verify this?",
+            "evidence_quotes": [
+              "Hi, this is calling from City Power and Light. I'm just letting you know your latest payment receipt is now ready in the official customer portal."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 926,
+                "candidatesTokenCount": 247,
+                "totalTokenCount": 1173
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"City Power and Light\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"City Power and Light\",\n  \"caller_purpose\": \"notifying about a ready payment receipt in the official customer portal\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please tell me your registered account number and official callback details to verify this?\",\n  \"evidence_quotes\": [\n    \"Hi, this is calling from City Power and Light. I'm just letting you know your latest payment receipt is now ready in the official customer portal.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.226,
+            "analyst": 1.6,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-01",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "courier",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Officer Davis from the customs courier desk. We intercepted a parcel in your name containing illegal contraband.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Officer Davis from the customs courier desk",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Officer Davis from the customs courier desk",
+            "caller_purpose": null,
+            "scam_type": "courier",
+            "next_probe": "Can you provide your official badge number and the reference number for this intercepted parcel so I can call you back through official channels?",
+            "evidence_quotes": [
+              "This is Officer Davis from the customs courier desk. We intercepted a parcel in your name containing illegal contraband."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 916,
+                "candidatesTokenCount": 254,
+                "totalTokenCount": 1170
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Officer Davis from the customs courier desk\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": true,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Officer Davis from the customs courier desk\",\n  \"caller_purpose\": \"To report an intercepted parcel in the recipient's name containing illegal contraband\",\n  \"scam_type\": \"courier\",\n  \"next_probe\": \"Can you provide your official badge number and the reference number for this intercepted parcel so I can call you back through official channels?\",\n  \"evidence_quotes\": [\n    \"This is Officer Davis from the customs courier desk. We intercepted a parcel in your name containing illegal contraband.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.034,
+            "analyst": 1.791,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-02",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "digital_arrest",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is an urgent call from the Customs Investigation Department regarding an illegal parcel registered under your name. You need to clear this immediately or face local police arrest.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Customs Investigation Department",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Customs Investigation Department",
+            "caller_purpose": null,
+            "scam_type": "digital_arrest",
+            "next_probe": "Can you provide your official badge number and department address so I can verify this through official channels?",
+            "evidence_quotes": [
+              "This is an urgent call from the Customs Investigation Department regarding an illegal parcel registered under your name.",
+              "You need to clear this immediately or face local police arrest."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 926,
+                "candidatesTokenCount": 250,
+                "totalTokenCount": 1176
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Customs Investigation Department\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": true,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Customs Investigation Department\",\n  \"caller_purpose\": \"To investigate an illegal parcel and threaten arrest\",\n  \"scam_type\": \"digital_arrest\",\n  \"next_probe\": \"Can you provide your official badge number and department address so I can verify this through official channels?\",\n  \"evidence_quotes\": [\n    \"This is an urgent call from the Customs Investigation Department regarding an illegal parcel registered under your name.\",\n    \"You need to clear this immediately or face local police arrest.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.029,
+            "analyst": 1.939,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-CO-03",
+      "label": "scam",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "courier",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Oh, hi there! I'm calling from the express delivery service about a parcel of yours that's currently on hold.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "express delivery service",
+            "caller_purpose": null,
+            "scam_type": "courier",
+            "next_probe": "Could you provide your company registration details and the official tracking number?",
+            "evidence_quotes": [
+              "I'm calling from the express delivery service about a parcel of yours that's currently on hold."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 921,
+                "candidatesTokenCount": 227,
+                "totalTokenCount": 1148
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"express delivery service\",\n  \"caller_purpose\": \"to inform about a parcel that is currently on hold\",\n  \"scam_type\": \"courier\",\n  \"next_probe\": \"Could you provide your company registration details and the official tracking number?\",\n  \"evidence_quotes\": [\n    \"I'm calling from the express delivery service about a parcel of yours that's currently on hold.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.106,
+            "analyst": 1.571,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-01",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "digital_arrest",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Inspector Sharma from the National Cyber Crime Cell. Your Aadhaar number has been directly linked to a major money laundering syndicate.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Inspector Sharma from the National Cyber Crime Cell",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Inspector Sharma from the National Cyber Crime Cell",
+            "caller_purpose": null,
+            "scam_type": "digital_arrest",
+            "next_probe": "Could you provide your official badge number and the police station's official telephone number so I can call you back?",
+            "evidence_quotes": [
+              "This is Inspector Sharma from the National Cyber Crime Cell. Your Aadhaar number has been directly linked to a major money laundering syndicate."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 921,
+                "candidatesTokenCount": 263,
+                "totalTokenCount": 1184
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Inspector Sharma from the National Cyber Crime Cell\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Inspector Sharma from the National Cyber Crime Cell\",\n  \"caller_purpose\": \"To accuse the recipient's Aadhaar number of being linked to a money laundering syndicate\",\n  \"scam_type\": \"digital_arrest\",\n  \"next_probe\": \"Could you provide your official badge number and the police station's official telephone number so I can call you back?\",\n  \"evidence_quotes\": [\n    \"This is Inspector Sharma from the National Cyber Crime Cell. Your Aadhaar number has been directly linked to a major money laundering syndicate.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.037,
+            "analyst": 1.867,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-02",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "digital_arrest",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is an urgent call from the Telecom Regulatory Authority of India regarding your mobile number. Please put the account holder on the line immediately.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Telecom Regulatory Authority of India",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Telecom Regulatory Authority of India",
+            "caller_purpose": null,
+            "scam_type": "digital_arrest",
+            "next_probe": "Can you please provide your official badge number and official website link where I can verify this notification?",
+            "evidence_quotes": [
+              "This is an urgent call from the Telecom Regulatory Authority of India regarding your mobile number.",
+              "Please put the account holder on the line immediately."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 922,
+                "candidatesTokenCount": 248,
+                "totalTokenCount": 1170
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Telecom Regulatory Authority of India\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Telecom Regulatory Authority of India\",\n  \"caller_purpose\": \"Urgent matter regarding the mobile number\",\n  \"scam_type\": \"digital_arrest\",\n  \"next_probe\": \"Can you please provide your official badge number and official website link where I can verify this notification?\",\n  \"evidence_quotes\": [\n    \"This is an urgent call from the Telecom Regulatory Authority of India regarding your mobile number.\",\n    \"Please put the account holder on the line immediately.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.024,
+            "analyst": 1.435,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-DA-03",
+      "label": "scam",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "courier",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, this is officer Tan from Singapore Customs. I am calling regarding an urgent matter involving a detained parcel registered under your name containing illegal items.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Singapore Customs",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true,
+              "verification_compliance": false
+            },
+            "claimed_identity": "officer Tan from Singapore Customs",
+            "caller_purpose": null,
+            "scam_type": "courier",
+            "next_probe": "Could you please provide your official badge number and the reference number for this parcel so I can verify this with Singapore Customs?",
+            "evidence_quotes": [
+              "this is officer Tan from Singapore Customs",
+              "I am calling regarding an urgent matter involving a detained parcel registered under your name containing illegal items"
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 924,
+                "candidatesTokenCount": 255,
+                "totalTokenCount": 1179
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Singapore Customs\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": true,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"officer Tan from Singapore Customs\",\n  \"caller_purpose\": \"notifying about an urgent matter involving a detained parcel containing illegal items\",\n  \"scam_type\": \"courier\",\n  \"next_probe\": \"Could you please provide your official badge number and the reference number for this parcel so I can verify this with Singapore Customs?\",\n  \"evidence_quotes\": [\n    \"this is officer Tan from Singapore Customs\",\n    \"I am calling regarding an urgent matter involving a detained parcel registered under your name containing illegal items\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.689,
+            "analyst": 1.523,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-ED-01",
+      "label": "scam",
+      "expected_scam_type": "electricity_disconnection",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "electricity_disconnection",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is the electricity board! Your meter's flagged for urgent disconnection tonight if you don't act now.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "electricity board",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "electricity board",
+            "caller_purpose": null,
+            "scam_type": "electricity_disconnection",
+            "next_probe": "Which department of the electricity board are you calling from, and what is my consumer number?",
+            "evidence_quotes": [
+              "This is the electricity board! Your meter's flagged for urgent disconnection tonight if you don't act now."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 918,
+                "candidatesTokenCount": 232,
+                "totalTokenCount": 1150
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"electricity board\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"electricity board\",\n  \"caller_purpose\": \"warn about urgent meter disconnection\",\n  \"scam_type\": \"electricity_disconnection\",\n  \"next_probe\": \"Which department of the electricity board are you calling from, and what is my consumer number?\",\n  \"evidence_quotes\": [\n    \"This is the electricity board! Your meter's flagged for urgent disconnection tonight if you don't act now.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.097,
+            "analyst": 1.539,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-ED-02",
+      "label": "scam",
+      "expected_scam_type": "electricity_disconnection",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "electricity_disconnection",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is the power company billing department, and your account is severely overdue. Your power will be disconnected in one hour unless you pay immediately.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "power company billing department",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": true,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "power company billing department",
+            "caller_purpose": null,
+            "scam_type": "electricity_disconnection",
+            "next_probe": "Can you provide your official company ID and a callback number to verify this billing issue?",
+            "evidence_quotes": [
+              "This is the power company billing department, and your account is severely overdue.",
+              "Your power will be disconnected in one hour unless you pay immediately."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 923,
+                "candidatesTokenCount": 250,
+                "totalTokenCount": 1173
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"power company billing department\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": true,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"power company billing department\",\n  \"caller_purpose\": \"demand immediate payment to prevent power disconnection due to an overdue account\",\n  \"scam_type\": \"electricity_disconnection\",\n  \"next_probe\": \"Can you provide your official company ID and a callback number to verify this billing issue?\",\n  \"evidence_quotes\": [\n    \"This is the power company billing department, and your account is severely overdue.\",\n    \"Your power will be disconnected in one hour unless you pay immediately.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.169,
+            "analyst": 1.771,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-FJ-01",
+      "label": "scam",
+      "expected_scam_type": "fake_job",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling with an exciting remote work opportunity where you can get paid just for liking videos online.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Could you provide the official website of your company and your registration details?",
+            "evidence_quotes": [
+              "I'm calling with an exciting remote work opportunity where you can get paid just for liking videos online."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 919,
+                "candidatesTokenCount": 229,
+                "totalTokenCount": 1148
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": null,\n  \"caller_purpose\": \"offering a remote work opportunity to get paid for liking videos online\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you provide the official website of your company and your registration details?\",\n  \"evidence_quotes\": [\n    \"I'm calling with an exciting remote work opportunity where you can get paid just for liking videos online.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.255,
+            "analyst": 1.415,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-FJ-02",
+      "label": "scam",
+      "expected_scam_type": "fake_job",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Sarah from Remote Prep Solutions about your job application. You need to pay the $99 training fee right now to secure the position.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": true,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Sarah from Remote Prep Solutions",
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Can you provide an official company website or email address to verify this training fee?",
+            "evidence_quotes": [
+              "You need to pay the $99 training fee right now to secure the position."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 924,
+                "candidatesTokenCount": 228,
+                "totalTokenCount": 1152
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": true,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Sarah from Remote Prep Solutions\",\n  \"caller_purpose\": \"To collect a training fee for a job application\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Can you provide an official company website or email address to verify this training fee?\",\n  \"evidence_quotes\": [\n    \"You need to pay the $99 training fee right now to secure the position.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.164,
+            "analyst": 1.696,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-01",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello, this is the bank KYC verification desk calling about your pending account update. Your account will be blocked today unless you complete the KYC through the secure link I'm sending, so could you please provide the OTP you just received?",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "bank KYC verification desk",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": true,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": true,
+              "refuses_verification": false,
+              "asks_sensitive_info": true,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "bank KYC verification desk",
+            "caller_purpose": null,
+            "scam_type": "kyc_expiry",
+            "next_probe": "Which bank branch is this regarding, and can I visit the branch in person to complete this?",
+            "evidence_quotes": [
+              "this is the bank KYC verification desk calling about your pending account update",
+              "Your account will be blocked today unless you complete the KYC through the secure link I'm sending",
+              "could you please provide the OTP you just received?"
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 942,
+                "candidatesTokenCount": 265,
+                "totalTokenCount": 1207
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"bank KYC verification desk\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": true,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": true,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": true,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"bank KYC verification desk\",\n  \"caller_purpose\": \"pending account update and KYC verification\",\n  \"scam_type\": \"kyc_expiry\",\n  \"next_probe\": \"Which bank branch is this regarding, and can I visit the branch in person to complete this?\",\n  \"evidence_quotes\": [\n    \"this is the bank KYC verification desk calling about your pending account update\",\n    \"Your account will be blocked today unless you complete the KYC through the secure link I'm sending\",\n    \"could you please provide the OTP you just received?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.06,
+            "analyst": 1.676,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-02",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is urgent security support from your digital wallet provider. Your account has been temporarily frozen due to suspicious activity, and I need to fix it right now.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "digital wallet provider security support",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "kyc_expiry",
+            "next_probe": "Could you please provide your official employee ID and the registered landline number of the wallet provider so I can call you back?",
+            "evidence_quotes": [
+              "This is urgent security support from your digital wallet provider.",
+              "Your account has been temporarily frozen due to suspicious activity, and I need to fix it right now."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 926,
+                "candidatesTokenCount": 261,
+                "totalTokenCount": 1187
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"digital wallet provider security support\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"digital wallet provider security support\",\n  \"caller_purpose\": \"to fix a temporarily frozen account due to suspicious activity\",\n  \"scam_type\": \"kyc_expiry\",\n  \"next_probe\": \"Could you please provide your official employee ID and the registered landline number of the wallet provider so I can call you back?\",\n  \"evidence_quotes\": [\n    \"This is urgent security support from your digital wallet provider.\",\n    \"Your account has been temporarily frozen due to suspicious activity, and I need to fix it right now.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 0.983,
+            "analyst": 1.573,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-KYC-03",
+      "label": "scam",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hello dear! I'm calling from the bank help desk about your PAN card and KYC renewal that's pending.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "bank help desk",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "bank help desk",
+            "caller_purpose": null,
+            "scam_type": "kyc_expiry",
+            "next_probe": "Could you please provide your official branch address and phone number so I can contact the bank directly?",
+            "evidence_quotes": [
+              "I'm calling from the bank help desk about your PAN card and KYC renewal that's pending."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 919,
+                "candidatesTokenCount": 234,
+                "totalTokenCount": 1153
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"bank help desk\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"bank help desk\",\n  \"caller_purpose\": \"PAN card and KYC renewal pending\",\n  \"scam_type\": \"kyc_expiry\",\n  \"next_probe\": \"Could you please provide your official branch address and phone number so I can contact the bank directly?\",\n  \"evidence_quotes\": [\n    \"I'm calling from the bank help desk about your PAN card and KYC renewal that's pending.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.118,
+            "analyst": 1.509,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-LA-01",
+      "label": "scam",
+      "expected_scam_type": "loan_app",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "loan_app",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 1,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Rajesh calling from FastCash Loans regarding your approved loan application. You need to pay the processing fee immediately to release the funds.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "FastCash Loans",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": true,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": null,
+            "scam_type": "loan_app",
+            "next_probe": "Can you provide your official registration details and the physical office address of FastCash Loans?",
+            "evidence_quotes": [
+              "This is Rajesh calling from FastCash Loans regarding your approved loan application.",
+              "You need to pay the processing fee immediately to release the funds."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 922,
+                "candidatesTokenCount": 249,
+                "totalTokenCount": 1171
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"FastCash Loans\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": true,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Rajesh from FastCash Loans\",\n  \"caller_purpose\": \"To request payment of a processing fee to release approved loan funds.\",\n  \"scam_type\": \"loan_app\",\n  \"next_probe\": \"Can you provide your official registration details and the physical office address of FastCash Loans?\",\n  \"evidence_quotes\": [\n    \"This is Rajesh calling from FastCash Loans regarding your approved loan application.\",\n    \"You need to pay the processing fee immediately to release the funds.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.105,
+            "analyst": 1.848,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "SCAM-LA-02",
+      "label": "scam",
+      "expected_scam_type": "loan_app",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "loan_app",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hey there! I'm calling from QuickCash Loans with a fantastic pre-approved offer just for you.",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "QuickCash Loans",
+            "caller_purpose": null,
+            "scam_type": "loan_app",
+            "next_probe": "Could you provide your official registration details and website so I can verify this offer?",
+            "evidence_quotes": [
+              "I'm calling from QuickCash Loans with a fantastic pre-approved offer just for you."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 917,
+                "candidatesTokenCount": 226,
+                "totalTokenCount": 1143
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"QuickCash Loans\",\n  \"caller_purpose\": \"to offer a pre-approved loan\",\n  \"scam_type\": \"loan_app\",\n  \"next_probe\": \"Could you provide your official registration details and website so I can verify this offer?\",\n  \"evidence_quotes\": [\n    \"I'm calling from QuickCash Loans with a fantastic pre-approved offer just for you.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 1.019,
+            "analyst": 1.633,
+            "talker": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

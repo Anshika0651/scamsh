@@ -4,9 +4,18 @@ from dataclasses import dataclass
 from typing import Literal
 
 from backend.config import Settings
-from backend.schemas import AnalysisResult
+from backend.schemas import AnalystExtraction, AnalysisResult
 
 Action = Literal["continue_probing", "route", "take_message", "block_and_alert"]
+
+# Change these together to tune code-owned classification; actions still obey guardrails.
+DECISION_CONFIG = {
+    "scam_risk": 0.9,
+    "legit_risk": 0.1,
+    "unsure_risk": 0.5,
+    "minimum_independent_scam_signals": 2,
+    "minimum_specific_purpose_characters": 8,
+}
 
 OPENING_LINE = (
     "Hi, I'm the AI assistant taking calls for the account holder. "
@@ -59,6 +68,44 @@ def _is_trusted_caller(identity: str | None, settings: Settings) -> bool:
     return any(claimed == _normalize_name(name) for name in settings.trusted_caller_names)
 
 
+def classify_extraction(extraction: AnalystExtraction) -> AnalysisResult:
+    """Compute verdict and risk from extracted fields; the analyst does not choose them."""
+    signals = extraction.signals
+    authority_plus_pressure = bool(signals.authority_claim) and any(
+        (signals.urgency, signals.secrecy, signals.pushes_channel_switch, signals.refuses_verification)
+    )
+    scam = (
+        signals.hard_trigger
+        or authority_plus_pressure
+        or signals.independent_scam_signal_count
+        >= DECISION_CONFIG["minimum_independent_scam_signals"]
+    )
+    specific_purpose = bool(
+        extraction.caller_purpose
+        and len(" ".join(extraction.caller_purpose.split()))
+        >= DECISION_CONFIG["minimum_specific_purpose_characters"]
+    )
+    positive_legit_evidence = (
+        specific_purpose
+        and bool(extraction.evidence_quotes)
+        and signals.verification_compliance
+        and signals.independent_scam_signal_count == 0
+    )
+
+    if scam:
+        verdict, risk = "scam", DECISION_CONFIG["scam_risk"]
+    elif positive_legit_evidence:
+        verdict, risk = "legit", DECISION_CONFIG["legit_risk"]
+    else:
+        verdict, risk = "unsure", DECISION_CONFIG["unsure_risk"]
+
+    return AnalysisResult(
+        **extraction.model_dump(),
+        verdict=verdict,
+        risk=risk,
+    )
+
+
 def decide_action(
     result: AnalysisResult,
     settings: Settings,
@@ -81,7 +128,7 @@ def decide_action(
             action="block_and_alert",
             closing_line=fixed["block"],
             alert_family=True,
-            reason="validated scam verdict",
+            reason="code-classified scam signals",
         )
 
     if result.verdict == "unsure" or signals.claims_emergency:

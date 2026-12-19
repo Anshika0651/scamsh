@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     groq_model: str = "openai/gpt-oss-20b"
     gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_fallback_model: str = "gemini-3.8-flash"
     http_timeout_seconds: float = 20
 
     model_config = SettingsConfigDict(

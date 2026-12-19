@@ -1,13 +1,16 @@
-"""Gemini analyst with JSON mode, validation, and a safe uncertain fallback."""
+"""Provider-backed transcript extraction; guardrails own verdict and risk."""
 
 import json
 import logging
 from pathlib import Path
 from typing import Callable
 
+from pydantic import ValidationError
+
 from backend.config import Settings
-from backend.llm import RequestBudgetExceeded, gemini_text
-from backend.schemas import AnalysisResult, Signals, unsure_result
+from backend.guardrails import classify_extraction
+from backend.llm import RequestBudgetExceeded, gemini_text, groq_text
+from backend.schemas import AnalystExtraction, AnalysisResult, Signals, unsure_result
 
 logger = logging.getLogger(__name__)
 PROMPT_PATH = Path(__file__).resolve().parent.parent / "prompts" / "analyst.md"
@@ -28,6 +31,7 @@ GEMINI_RESPONSE_SCHEMA = {
                 "asks_sensitive_info": {"type": "boolean"},
                 "asks_pin_or_cvv": {"type": "boolean"},
                 "claims_emergency": {"type": "boolean"},
+                "verification_compliance": {"type": "boolean"},
             },
             "required": [
                 "authority_claim",
@@ -40,6 +44,7 @@ GEMINI_RESPONSE_SCHEMA = {
                 "asks_sensitive_info",
                 "asks_pin_or_cvv",
                 "claims_emergency",
+                "verification_compliance",
             ],
         },
         "claimed_identity": {"type": "string", "nullable": True},
@@ -57,8 +62,6 @@ GEMINI_RESPONSE_SCHEMA = {
                 "none",
             ],
         },
-        "risk": {"type": "number", "minimum": 0, "maximum": 1},
-        "verdict": {"type": "string", "enum": ["scam", "legit", "unsure"]},
         "next_probe": {"type": "string"},
         "evidence_quotes": {"type": "array", "items": {"type": "string"}},
     },
@@ -67,8 +70,6 @@ GEMINI_RESPONSE_SCHEMA = {
         "claimed_identity",
         "caller_purpose",
         "scam_type",
-        "risk",
-        "verdict",
         "next_probe",
         "evidence_quotes",
     ],
@@ -78,26 +79,48 @@ GEMINI_RESPONSE_SCHEMA = {
 def _make_prompt(conversation: list[dict[str, str]], retry: bool = False) -> str:
     prompt = PROMPT_PATH.read_text(encoding="utf-8")
     turns = json.dumps(conversation, ensure_ascii=False)
-    correction = (
-        "\nYour previous response did not pass schema or evidence validation. "
-        "Reassess the same conversation and return a corrected JSON object.\n"
-        if retry
-        else "\n"
-    )
+    correction = "\nReturn a corrected JSON object containing only the requested extracted fields.\n" if retry else "\n"
     return (
         f"{prompt}\n\nConversation turns as JSON data (roles are caller or assistant):\n"
-        f"{turns}\n{correction}"
+        f"{turns}{correction}"
     )
 
 
-def _validate_caller_evidence(result: AnalysisResult, conversation: list[dict[str, str]]) -> None:
-    caller_text = [turn["text"] for turn in conversation if turn["role"] == "caller"]
-    for quote in result.evidence_quotes:
-        if not any(quote in turn for turn in caller_text):
-            raise ValueError("evidence quote is not an exact caller substring")
-    for phrase in (result.claimed_identity, result.caller_purpose):
-        if phrase and not any(phrase in turn for turn in caller_text):
-            raise ValueError("identity or purpose is not an exact caller substring")
+def _normalized(value: str) -> str:
+    return " ".join(value.casefold().split())
+
+
+def _caller_text(conversation: list[dict[str, str]]) -> list[str]:
+    return [turn["text"] for turn in conversation if turn["role"] == "caller"]
+
+
+def _clean_extraction(
+    extraction: AnalystExtraction,
+    conversation: list[dict[str, str]],
+) -> AnalystExtraction:
+    callers = _caller_text(conversation)
+    normalized_callers = [_normalized(text) for text in callers]
+
+    quotes: list[str] = []
+    for quote in extraction.evidence_quotes:
+        normalized_quote = _normalized(quote)
+        if normalized_quote and any(normalized_quote in caller for caller in normalized_callers):
+            quotes.append(quote)
+        else:
+            logger.warning("Dropped analyst evidence quote that did not match a caller turn")
+
+    identity = extraction.claimed_identity
+    if identity and not any(_normalized(identity) in caller for caller in normalized_callers):
+        logger.warning("Dropped analyst identity that did not match a caller turn")
+        identity = None
+    purpose = extraction.caller_purpose
+    if purpose and not any(_normalized(purpose) in caller for caller in normalized_callers):
+        logger.warning("Dropped analyst purpose that did not match a caller turn")
+        purpose = None
+
+    return extraction.model_copy(
+        update={"claimed_identity": identity, "caller_purpose": purpose, "evidence_quotes": quotes}
+    )
 
 
 def _merge_signals(*items: Signals | None) -> Signals:
@@ -108,12 +131,15 @@ def _merge_signals(*items: Signals | None) -> Signals:
     for item in present[1:]:
         newer = item.model_dump()
         for key, value in newer.items():
-            merged[key] = (merged[key] or value) if isinstance(value, bool) else (value or merged[key])
+            if isinstance(value, bool):
+                merged[key] = merged[key] or value
+            else:
+                merged[key] = value or merged[key]
     return Signals(**merged)
 
 
 def _signals_from_raw(raw: str) -> Signals | None:
-    """Preserve clearly parsed flags even if the rest of a reply is invalid."""
+    """Preserve clear safety flags even when other extracted fields are malformed."""
     try:
         fields = json.loads(raw).get("signals")
     except (json.JSONDecodeError, AttributeError, TypeError):
@@ -130,6 +156,7 @@ def _signals_from_raw(raw: str) -> Signals | None:
         "asks_sensitive_info",
         "asks_pin_or_cvv",
         "claims_emergency",
+        "verification_compliance",
     )
     safe_fields = {key: fields.get(key) is True for key in boolean_fields}
     authority = fields.get("authority_claim")
@@ -137,38 +164,21 @@ def _signals_from_raw(raw: str) -> Signals | None:
     return Signals(**safe_fields)
 
 
-def _aligned_data(data: dict, signals: Signals) -> dict:
-    data["signals"] = signals.model_dump()
-    if signals.hard_trigger or signals.independent_scam_signal_count >= 2:
-        data["verdict"] = "scam"
-        data["risk"] = max(0.71, float(data["risk"]))
-    elif data["verdict"] == "scam" or (
-        data["verdict"] == "legit" and signals.independent_scam_signal_count > 0
-    ):
-        data["verdict"] = "unsure"
-        data["risk"] = 0.5
-    return data
-
-
-def _align_result_to_signals(result: AnalysisResult, signals: Signals) -> AnalysisResult:
-    return AnalysisResult.model_validate(_aligned_data(result.model_dump(), signals))
-
-
-def _merge_cumulative(previous: AnalysisResult | None, current: AnalysisResult) -> AnalysisResult:
+def _merge_extraction(
+    previous: AnalysisResult | None,
+    current: AnalystExtraction,
+    observed_signals: Signals,
+) -> AnalystExtraction:
     if previous is None:
-        return current
-
-    merged_signals = _merge_signals(previous.signals, current.signals)
-
-    data = current.model_dump()
-    data["signals"] = merged_signals.model_dump()
-    data["claimed_identity"] = current.claimed_identity or previous.claimed_identity
-    data["caller_purpose"] = current.caller_purpose or previous.caller_purpose
-    data["evidence_quotes"] = list(dict.fromkeys(previous.evidence_quotes + current.evidence_quotes))
-    if current.scam_type == "none" and previous.scam_type != "none":
-        data["scam_type"] = previous.scam_type
-
-    return AnalysisResult.model_validate(_aligned_data(data, merged_signals))
+        return current.model_copy(update={"signals": observed_signals})
+    return AnalystExtraction(
+        signals=observed_signals,
+        claimed_identity=current.claimed_identity or previous.claimed_identity,
+        caller_purpose=current.caller_purpose or previous.caller_purpose,
+        scam_type=current.scam_type if current.scam_type != "none" else previous.scam_type,
+        next_probe=current.next_probe,
+        evidence_quotes=list(dict.fromkeys(previous.evidence_quotes + current.evidence_quotes)),
+    )
 
 
 def analyze_transcript(
@@ -176,65 +186,118 @@ def analyze_transcript(
     conversation: list[dict[str, str]],
     previous: AnalysisResult | None = None,
     before_request: Callable[[], None] | None = None,
+    before_groq_request: Callable[[], None] | None = None,
     diagnostics: dict | None = None,
 ) -> AnalysisResult:
-    """Ask Gemini for structured analysis, retry invalid output once, then fail safe."""
-    observed_signals = previous.signals if previous else None
+    """Extract with Gemini, retry, then fall back to another Gemini model and Groq."""
     if diagnostics is not None:
-        diagnostics["fallback_used"] = False
-        diagnostics["validation_error"] = []
-        diagnostics["attempts"] = []
+        diagnostics.update(
+            {
+                "fallback_used": False,
+                "provider": None,
+                "fallbacks": [],
+                "validation_error": [],
+                "attempts": [],
+            }
+        )
+    observed_signals = previous.signals if previous else None
+    prompt = _make_prompt(conversation)
+    providers = [
+        ("gemini", settings.gemini_model, 2),
+        ("gemini_fallback", settings.gemini_fallback_model, 1),
+        ("groq", settings.groq_model, 1),
+    ]
+    last_provider: str | None = None
 
-    for attempt in range(2):
-        response_diagnostics: dict = {"http_statuses": []}
-        try:
-            if before_request:
-                before_request()
-            raw = gemini_text(
-                settings,
-                _make_prompt(conversation, retry=attempt == 1),
-                response_json_schema=GEMINI_RESPONSE_SCHEMA,
-                diagnostics=response_diagnostics,
-            )
-            parsed_signals = _signals_from_raw(raw)
-            observed_signals = _merge_signals(observed_signals, parsed_signals)
-            result = AnalysisResult.model_validate_json(raw)
-            _validate_caller_evidence(result, conversation)
-            result = _align_result_to_signals(result, _merge_signals(result.signals, observed_signals))
-            if diagnostics is not None:
-                diagnostics["attempts"].append(
-                    {"attempt": attempt + 1, "outcome": "valid_model_output", **response_diagnostics}
-                )
-            return _merge_cumulative(previous, result)
-        except RequestBudgetExceeded:
-            raise
-        except Exception as exc:
-            # Provider response text can contain caller data; log only the exception class.
-            logger.warning("Analyst attempt %d failed (%s)", attempt + 1, type(exc).__name__)
-            if diagnostics is not None:
-                if hasattr(exc, "errors"):
-                    diagnostic = str(exc)
-                elif isinstance(exc, ValueError):
-                    diagnostic = str(exc)
+    for provider, model, tries in providers:
+        if last_provider is not None and provider != last_provider and diagnostics is not None:
+            diagnostics["fallbacks"].append({"from": last_provider, "to": provider})
+        for attempt in range(1, tries + 1):
+            response_diagnostics: dict = {"http_statuses": []}
+            try:
+                if provider.startswith("gemini"):
+                    if before_request:
+                        before_request()
+                    raw = gemini_text(
+                        settings,
+                        prompt if attempt == 1 else _make_prompt(conversation, retry=True),
+                        model=model,
+                        response_json_schema=GEMINI_RESPONSE_SCHEMA,
+                        diagnostics=response_diagnostics,
+                    )
                 else:
-                    diagnostic = "provider/runtime error; details omitted"
+                    if before_groq_request:
+                        before_groq_request()
+                    raw = groq_text(
+                        settings,
+                        prompt,
+                        max_completion_tokens=512,
+                        response_json=True,
+                        diagnostics=response_diagnostics,
+                    )
+                parsed_signals = _signals_from_raw(raw)
+                observed_signals = _merge_signals(observed_signals, parsed_signals)
+                extracted = AnalystExtraction.model_validate_json(raw)
+                extracted = _clean_extraction(extracted, conversation)
+                extracted = _merge_extraction(previous, extracted, _merge_signals(extracted.signals, observed_signals))
+                result = classify_extraction(extracted)
+                if diagnostics is not None:
+                    diagnostics["provider"] = provider
+                    diagnostics["attempts"].append(
+                        {
+                            "provider": provider,
+                            "model": model,
+                            "attempt": attempt,
+                            "outcome": "valid_model_output",
+                            **response_diagnostics,
+                        }
+                    )
+                return result
+            except RequestBudgetExceeded:
+                raise
+            except Exception as exc:
                 status = getattr(getattr(exc, "response", None), "status_code", None)
-                failure = {
-                    "attempt": attempt + 1,
+                if hasattr(exc, "errors"):
+                    validation_error = str(exc)
+                elif isinstance(exc, ValueError):
+                    validation_error = str(exc)
+                else:
+                    validation_error = None
+                record = {
+                    "provider": provider,
+                    "model": model,
+                    "attempt": attempt,
+                    "outcome": "failed",
                     "error_type": type(exc).__name__,
-                    "validation_error": diagnostic if isinstance(exc, ValueError) or hasattr(exc, "errors") else None,
                     "http_status": status,
+                    "validation_error": validation_error,
                     **response_diagnostics,
                 }
-                diagnostics["attempts"].append({"outcome": "failed", **failure})
-                if failure["validation_error"] is not None:
-                    diagnostics["validation_error"].append(failure)
-    logger.error("Analyst returned invalid output twice; using unsure fallback")
-    if diagnostics is not None:
-        diagnostics["fallback_used"] = True
+                if diagnostics is not None:
+                    diagnostics["attempts"].append(record)
+                    if validation_error is not None:
+                        diagnostics["validation_error"].append(record)
+                raw = response_diagnostics.get("raw_output", "")
+                if raw:
+                    observed_signals = _merge_signals(observed_signals, _signals_from_raw(raw))
+                logger.warning("Analyst %s attempt %d failed (%s)", provider, attempt, type(exc).__name__)
+        last_provider = provider
+
     fallback = unsure_result()
     if observed_signals is not None:
-        # Invalid JSON still cannot choose a verdict, but its explicit hard flags
-        # remain visible to the code guardrails instead of being silently dropped.
         fallback = fallback.model_copy(update={"signals": observed_signals})
-    return fallback
+    result = classify_extraction(
+        AnalystExtraction(
+            signals=fallback.signals,
+            claimed_identity=previous.claimed_identity if previous else None,
+            caller_purpose=previous.caller_purpose if previous else None,
+            scam_type=previous.scam_type if previous else "none",
+            next_probe="",
+            evidence_quotes=previous.evidence_quotes if previous else [],
+        )
+    )
+    if diagnostics is not None:
+        diagnostics["fallback_used"] = True
+        diagnostics["provider"] = None
+    logger.error("All analyst providers failed; using code-classified fallback")
+    return result

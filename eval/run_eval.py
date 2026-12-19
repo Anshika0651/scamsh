@@ -152,6 +152,7 @@ def run_scenario(
             conversation,
             prior_analysis,
             before_request=before_gemini,
+            before_groq_request=before_groq,
             diagnostics=analyst_diagnostics,
         )
         analyst_latency = max(0.0, time.perf_counter() - analyst_started - waits["gemini"])
@@ -179,6 +180,8 @@ def run_scenario(
                 "analysis": final_analysis.model_dump(mode="json"),
                 "fallback_used": analyst_diagnostics["fallback_used"],
                 "validation_error": analyst_diagnostics["validation_error"],
+                "analyst_provider": analyst_diagnostics["provider"],
+                "analyst_fallbacks": analyst_diagnostics["fallbacks"],
                 "analyst_attempts": analyst_diagnostics["attempts"],
                 "http_statuses": [
                     status
@@ -380,7 +383,11 @@ def main() -> None:
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": status,
         "stop_reason": stop_reason,
-        "models": {"groq": settings.groq_model, "gemini": settings.gemini_model},
+        "models": {
+            "groq": settings.groq_model,
+            "gemini": settings.gemini_model,
+            "gemini_fallback": settings.gemini_fallback_model,
+        },
         "limits": {
             "max_turns_per_scenario": args.max_turns,
             "groq_interval_seconds": args.groq_interval,

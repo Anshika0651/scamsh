@@ -14,3 +14,8 @@
 - **What broke:** The first generated talker reply repeated the AI disclosure and ended mid-sentence.
 - **Why:** The terminal displayed the fixed opening but did not include it in the transcript sent to the talker.
 - **What changed:** Added the opening to conversation context, clarified that later replies must not repeat it, and made the spoken-text filter discard incomplete final sentences.
+
+## 2026-12-19 — Phase 2 analyst validation rejected otherwise usable outputs
+- **What broke:** The diagnostic eval had 31 validation failures in 49 analyst attempts. The validator rejected outputs for verdict/risk-band mismatches, the model's verdict not meeting a two-signal rule, and identity/purpose text that was not an exact caller substring. The run also recorded repeated Gemini 503 responses: 29 HTTP 503 responses, including four analyst attempts that exhausted retries.
+- **Why:** The LLM was being asked to choose verdict and risk while Pydantic also enforced those decisions. Exact substring checks treated harmless casing/spacing differences and partial speech-recognition text as fatal. The provider client retried transient failures without jitter and had no analyst failover path.
+- **What changed:** The analyst now extracts signals and caller evidence only. `guardrails.py` computes verdict/risk in `DECISION_CONFIG`; validation covers structure and enum values. Evidence matching normalizes whitespace/case and drops/logs unmatched quotes, identity, and purpose rather than rejecting the whole output. Gemini retries now use exponential backoff with jitter, then try a second Gemini model and Groq; the eval records provider/fallback details.

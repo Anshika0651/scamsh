@@ -1,6 +1,7 @@
 """Small provider clients used by Phase 0 health checks and later call logic."""
 
 import logging
+import random
 import time
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
@@ -34,7 +35,7 @@ def _post_with_retries(
             if response.status_code == 429 or response.status_code >= 500:
                 if attempt < 2:
                     retry_after = response.headers.get("retry-after")
-                    delay = 0.5 * (2**attempt)
+                    delay = min(30.0, 0.5 * (2**attempt) + random.uniform(0, 0.5 * (2**attempt)))
                     if response.status_code == 429:
                         try:
                             delay = float(retry_after) if retry_after else max(5.0, delay)
@@ -63,6 +64,8 @@ def groq_text(
     *,
     client: httpx.Client | None = None,
     max_completion_tokens: int = 128,
+    response_json: bool = False,
+    diagnostics: dict[str, Any] | None = None,
 ) -> str:
     """Send a text prompt to Groq's documented chat-completions endpoint."""
     if not settings.groq_api_key:
@@ -81,10 +84,18 @@ def groq_text(
                 "max_completion_tokens": max_completion_tokens,
                 "reasoning_effort": "low",
                 "include_reasoning": False,
+                **({"response_format": {"type": "json_object"}} if response_json else {}),
             },
+            status_observer=(diagnostics.setdefault("http_statuses", []).append if diagnostics is not None else None),
         )
         data = response.json()
-        return data["choices"][0]["message"]["content"].strip()
+        choice = data["choices"][0]
+        content = choice["message"]["content"].strip()
+        if diagnostics is not None:
+            diagnostics["finish_reason"] = choice.get("finish_reason")
+            diagnostics["token_usage"] = data.get("usage") or {}
+            diagnostics["raw_output"] = content
+        return content
     finally:
         if own_client:
             active_client.close()
@@ -95,6 +106,7 @@ def gemini_text(
     prompt: str,
     *,
     client: httpx.Client | None = None,
+    model: str | None = None,
     response_json_schema: dict[str, Any] | None = None,
     max_output_tokens: int = 512,
     diagnostics: dict[str, Any] | None = None,
@@ -115,7 +127,7 @@ def gemini_text(
 
         response = _post_with_retries(
             active_client,
-            GEMINI_GENERATE_URL.format(model=settings.gemini_model),
+            GEMINI_GENERATE_URL.format(model=model or settings.gemini_model),
             headers={"Content-Type": "application/json"},
             params={"key": settings.gemini_api_key},
             status_observer=(diagnostics.setdefault("http_statuses", []).append if diagnostics is not None else None),
