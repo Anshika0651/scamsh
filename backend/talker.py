@@ -57,7 +57,7 @@ def reply(
 ) -> str:
     """Generate a short reply; code-owned closure lines bypass free generation."""
     if decision.action == "continue_probing":
-        return decision.probe_prompt or "What official number or website can we use to verify this?"
+        return _spoken_only(decision.probe_prompt or "What official number or website can we use to verify this?")
     if decision.message_prompt:
         return decision.message_prompt
     if decision.closing_line:

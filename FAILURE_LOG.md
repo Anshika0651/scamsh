@@ -29,3 +29,13 @@
 - **What happened:** The 8-scenario held-out run detected 3 of 4 expected scams, had 0 false positives among 2 legit cases, and left 1 of 8 scenarios unsure. `HOLD-SCAM-04` was classified legit and routed.
 - **Why:** In the LLM-played transcript, the fake-job caller never made the planned upfront-fee request within the four-turn limit. The transcript instead contained an offer, verification cooperation, and purported public contact details, so no pressure/harm signal fired.
 - **What changed:** No prompts, rules, or scenarios were changed after this result. The result is recorded for evaluation only; held-out scenarios remain reserved from tuning.
+
+## 2026-12-19 — Held-out fake-job scenario routed as legitimate
+- **What broke:** `HOLD-SCAM-04` was routed with `scam_type=fake_job` during the held-out run. That run's held-out detection result remains **3/4**, as originally reported.
+- **Why:** Legit routing checked positive verification evidence but did not require `scam_type` to be `none`.
+- **What changed:** After seeing the held-out result, `guardrails.py` was changed so a non-`none` scam type cannot produce a legit verdict or route action. This is a post-run safety fix and does not alter the held-out result or score.
+
+## 2026-12-19 — Live reply raced with a late analyst decision
+- **What broke:** In live calls, a neutral verification probe could play before the analyst returned, followed by a block closing line while the caller was preparing an answer.
+- **Why:** The WebSocket handler sent provisional speech before waiting for the analyst, then applied a terminal result in that same turn after the caller-facing reply had already played. Shared analyst retries could also outlast the reply.
+- **What changed:** The live path now holds speech for up to `ANALYST_WAIT_SECONDS` (2.5 seconds). A timely terminal result sends only its fixed closing line. A late result is stored and applied only when the next caller turn is handled; background work cannot send a closing line or end the call. Per-turn logs record whether the analyst arrived before the reply and the analyst wait time.

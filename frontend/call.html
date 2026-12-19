@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScamShield Call Screener</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c2733; background: #f3f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    .subtle { color: #586779; margin: 0 0 18px; }
+    .notice { border-left: 4px solid #d18a00; background: #fff4d8; padding: 12px 14px; border-radius: 6px; }
+    .panel { background: white; border: 1px solid #dbe2e8; border-radius: 10px; padding: 18px; margin-top: 16px; box-shadow: 0 2px 8px #142b3c0b; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    label { display: flex; gap: 8px; align-items: center; }
+    select, button { font: inherit; border-radius: 7px; padding: 10px 14px; }
+    select { border: 1px solid #b8c3cd; background: white; }
+    button { border: 0; background: #145c9e; color: white; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    #holdButton { background: #147c65; min-width: 180px; touch-action: none; user-select: none; }
+    #holdButton[data-held="true"] { background: #a34235; }
+    #status { font-weight: 650; min-height: 1.5em; }
+    #speaking { color: #147c65; font-weight: 700; }
+    #transcript { display: grid; gap: 12px; max-height: 420px; overflow-y: auto; }
+    .caption { padding: 11px 13px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .caption.assistant { background: #e8f1fb; }
+    .caption.caller { background: #edf5ef; }
+    .caption strong { display: block; font-size: .82rem; color: #526276; margin-bottom: 3px; }
+    #partial { color: #687888; font-style: italic; min-height: 1.4em; }
+    #analysis { font-family: ui-monospace, monospace; font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 520px) { body { padding: 14px; } .controls { align-items: stretch; flex-direction: column; } button, select { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ScamShield</h1>
+    <p class="subtle">Push-to-talk call screener</p>
+    <p class="notice"><strong>Speech recognition notice:</strong> Chrome's SpeechRecognition sends audio to a third party (Google). ScamShield does not save audio. It saves the recognized transcript only.</p>
+
+    <section class="panel" aria-label="Call controls">
+      <div class="controls">
+        <label for="language">Language
+          <select id="language">
+            <option value="en-IN">English (India)</option>
+            <option value="ta-IN">Tamil (India)</option>
+          </select>
+        </label>
+        <button id="callButton" type="button">Call</button>
+        <button id="holdButton" type="button" disabled>Hold to talk</button>
+      </div>
+      <p id="status" role="status">Ready</p>
+      <p id="speaking" hidden>Agent is speaking…</p>
+      <p id="partial" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-label="Live captions">
+      <h2>Live captions</h2>
+      <div id="transcript" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Analyst status">
+      <h2>Call analysis</h2>
+      <div id="analysis">Waiting for a call.</div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const callButton = document.getElementById("callButton");
+      const holdButton = document.getElementById("holdButton");
+      const language = document.getElementById("language");
+      const status = document.getElementById("status");
+      const speaking = document.getElementById("speaking");
+      const transcript = document.getElementById("transcript");
+      const partial = document.getElementById("partial");
+      const analysis = document.getElementById("analysis");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      let socket = null;
+      let inCall = false;
+      let agentSpeaking = false;
+      let awaitingMessage = false;
+      let held = false;
+      let recognition = null;
+      let recognitionRunning = false;
+      let sentTranscript = false;
+      let speechStartedAt = 0;
+      let finalTranscript = "";
+      let currentAudioUrl = null;
+
+      function addCaption(role, text) {
+        const item = document.createElement("div");
+        item.className = `caption ${role}`;
+        const who = document.createElement("strong");
+        who.textContent = role === "assistant" ? "ScamShield" : "Caller";
+        const words = document.createElement("span");
+        words.textContent = text;
+        item.append(who, words);
+        transcript.appendChild(item);
+        transcript.scrollTop = transcript.scrollHeight;
+      }
+
+      function updateControls() {
+        holdButton.disabled = !inCall || agentSpeaking || !SpeechRecognition;
+        callButton.disabled = inCall;
+      }
+
+      function showAnalysis(result, action) {
+        if (!result) return;
+        analysis.textContent = JSON.stringify({
+          verdict: result.verdict,
+          risk: result.risk,
+          scam_type: result.scam_type,
+          signals: result.signals,
+          action
+        }, null, 2);
+      }
+
+      function playbackDone(playbackStarted, languageCode) {
+        agentSpeaking = false;
+        speaking.hidden = true;
+        updateControls();
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({
+            type: "playback_done",
+            playback_ms: Math.max(0, performance.now() - playbackStarted),
+            language: languageCode
+          }));
+        }
+      }
+
+      function browserSpeak(text, languageCode, playbackStarted) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = languageCode;
+        const voices = window.speechSynthesis.getVoices();
+        const selected = voices.find((voice) => voice.lang.toLowerCase() === languageCode.toLowerCase())
+          || voices.find((voice) => voice.lang.toLowerCase().startsWith(languageCode.slice(0, 2).toLowerCase()));
+        if (selected) utterance.voice = selected;
+        utterance.onend = () => playbackDone(playbackStarted, languageCode);
+        utterance.onerror = () => playbackDone(playbackStarted, languageCode);
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function playSpeech(event) {
+        addCaption("assistant", event.reply_text);
+        showAnalysis(event.analysis, event.action);
+        status.textContent = event.action === "session_started" ? "Call connected" : `Action: ${event.action}`;
+        agentSpeaking = true;
+        speaking.hidden = false;
+        updateControls();
+        const playbackStarted = performance.now();
+        if (event.audio_base64) {
+          try {
+            const raw = atob(event.audio_base64);
+            const bytes = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+            const blob = new Blob([bytes], { type: event.audio_mime || "audio/mpeg" });
+            if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+            currentAudioUrl = URL.createObjectURL(blob);
+            const audio = new Audio(currentAudioUrl);
+            audio.onended = () => playbackDone(playbackStarted, event.language || language.value);
+            audio.onerror = () => browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
+            audio.play().catch(() => browserSpeak(event.reply_text, event.language || language.value, playbackStarted));
+            return;
+          } catch (_) {
+            browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
+            return;
+          }
+        }
+        browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
+      }
+
+      function startCall() {
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+        socket = new WebSocket(`${protocol}//${location.host}/ws/call`);
+        callButton.disabled = true;
+        status.textContent = "Connecting…";
+        socket.onopen = () => {
+          inCall = true;
+          socket.send(JSON.stringify({ type: "start", language: language.value }));
+          updateControls();
+        };
+        socket.onmessage = (message) => {
+          const event = JSON.parse(message.data);
+          if (event.type === "speech") {
+            if (event.awaiting_message_after) awaitingMessage = true;
+            playSpeech(event);
+          } else if (event.type === "analysis_update") {
+            showAnalysis(event.analysis, event.action);
+            status.textContent = `Action: ${event.action}`;
+          } else if (event.type === "awaiting_message") {
+            awaitingMessage = true;
+            status.textContent = "Hold to talk to leave a short message.";
+            updateControls();
+          } else if (event.type === "ended") {
+            endCall("Call ended.");
+          } else if (event.type === "error") {
+            status.textContent = event.message;
+          }
+        };
+        socket.onerror = () => { status.textContent = "WebSocket connection failed."; };
+        socket.onclose = () => endCall("Call disconnected.");
+      }
+
+      function endCall(message) {
+        inCall = false;
+        agentSpeaking = false;
+        awaitingMessage = false;
+        speaking.hidden = true;
+        holdButton.dataset.held = "false";
+        status.textContent = message;
+        updateControls();
+        if (currentAudioUrl) {
+          URL.revokeObjectURL(currentAudioUrl);
+          currentAudioUrl = null;
+        }
+      }
+
+      function sendTranscript() {
+        if (sentTranscript) return;
+        sentTranscript = true;
+        const text = finalTranscript.trim();
+        partial.textContent = "";
+        if (!text) {
+          status.textContent = "No speech was recognized. Hold the button and try again.";
+          return;
+        }
+        addCaption("caller", text);
+        if (!socket || socket.readyState !== WebSocket.OPEN) return;
+        socket.send(JSON.stringify({
+          type: "transcript",
+          text,
+          stt_to_send_ms: Math.max(0, performance.now() - speechStartedAt),
+          is_message: awaitingMessage
+        }));
+        awaitingMessage = false;
+        status.textContent = "Processing transcript…";
+        updateControls();
+      }
+
+      function beginListening(event) {
+        if (event) event.preventDefault();
+        if (!inCall || agentSpeaking || !SpeechRecognition || held) return;
+        held = true;
+        sentTranscript = false;
+        finalTranscript = "";
+        speechStartedAt = performance.now();
+        holdButton.dataset.held = "true";
+        status.textContent = awaitingMessage ? "Listening for your message…" : "Listening… release to send.";
+        recognition = new SpeechRecognition();
+        recognition.lang = language.value;
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.onresult = (resultEvent) => {
+          let interim = "";
+          for (let i = resultEvent.resultIndex; i < resultEvent.results.length; i++) {
+            const part = resultEvent.results[i][0].transcript;
+            if (resultEvent.results[i].isFinal) finalTranscript += part;
+            else interim += part;
+          }
+          partial.textContent = interim;
+        };
+        recognition.onerror = (errorEvent) => {
+          status.textContent = errorEvent.error === "not-allowed"
+            ? "Microphone permission was denied. Allow it in Chrome and try again."
+            : `Speech recognition error: ${errorEvent.error}`;
+        };
+        recognition.onend = () => {
+          recognitionRunning = false;
+          if (!held) sendTranscript();
+          else status.textContent = "Recognition paused. Release to send what was captured.";
+        };
+        try {
+          recognition.start();
+          recognitionRunning = true;
+        } catch (_) {
+          held = false;
+          holdButton.dataset.held = "false";
+          status.textContent = "Could not start speech recognition. Release and try again.";
+        }
+      }
+
+      function stopListening(event) {
+        if (event) event.preventDefault();
+        if (!held) return;
+        held = false;
+        holdButton.dataset.held = "false";
+        if (recognitionRunning && recognition) recognition.stop();
+        else sendTranscript();
+      }
+
+      callButton.addEventListener("click", startCall);
+      holdButton.addEventListener("pointerdown", beginListening);
+      holdButton.addEventListener("pointerup", stopListening);
+      holdButton.addEventListener("pointercancel", stopListening);
+      if (!SpeechRecognition) {
+        status.textContent = "SpeechRecognition is unavailable. Open this page in Chrome.";
+        holdButton.disabled = true;
+      }
+      updateControls();
+    })();
+  </script>
+</body>
+</html>

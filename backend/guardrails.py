@@ -36,16 +36,19 @@ FIXED_LINES = {
         "message_prompt": "Please leave a short message for the account holder now.",
         "take_message": "Thank you. This conversation will end now.",
         "block": "I can't help with that request. This conversation will end now.",
+        "route": "Thank you. The account holder can verify through the official number. This call will end now.",
     },
     "ta": {
         "message_prompt": "கணக்கு வைத்திருப்பவருக்காக ஒரு சுருக்கமான செய்தியைச் சொல்லுங்கள்.",
         "take_message": "நன்றி. இந்த உரையாடல் இப்போது முடிகிறது.",
         "block": "அந்தக் கோரிக்கைக்கு உதவ முடியாது. இந்த உரையாடல் இப்போது முடிகிறது.",
+        "route": "நன்றி. கணக்கு வைத்திருப்பவர் அதிகாரப்பூர்வ எண்ணின் மூலம் சரிபார்க்கலாம். இந்த அழைப்பு இப்போது முடியும்.",
     },
     "hi": {
         "message_prompt": "कृपया खाताधारक के लिए एक छोटा संदेश छोड़ें।",
         "take_message": "धन्यवाद। यह बातचीत अब समाप्त होगी।",
         "block": "इस अनुरोध में मदद करना संभव नहीं है। यह बातचीत अब समाप्त होगी।",
+        "route": "धन्यवाद। खाताधारक आधिकारिक नंबर से पुष्टि कर सकते हैं। यह कॉल अब समाप्त होगी।",
     },
 }
 
@@ -104,6 +107,7 @@ def classify_extraction(extraction: AnalystExtraction) -> AnalysisResult:
         and bool(extraction.evidence_quotes)
         and signals.verification_compliance
         and signals.independent_scam_signal_count == 0
+        and extraction.scam_type == "none"
     )
 
     if scam:
@@ -155,7 +159,7 @@ def decide_action(
             reason="caller claims an emergency",
         )
 
-    if result.verdict == "unsure":
+    if result.verdict == "unsure" or result.scam_type != "none":
         if caller_turn_count < DECISION_CONFIG["max_probe_turns"]:
             fallback_probe = {
                 "en": "What official number or website can we use to verify this?",
@@ -165,7 +169,11 @@ def decide_action(
             return GuardrailDecision(
                 action="continue_probing",
                 probe_prompt=result.next_probe or fallback_probe,
-                reason="unsure verdict; continue verification within probe limit",
+                reason=(
+                    "non-none scam type cannot route; continue verification"
+                    if result.scam_type != "none"
+                    else "unsure verdict; continue verification within probe limit"
+                ),
             )
         return GuardrailDecision(
             action="take_message",
@@ -180,7 +188,11 @@ def decide_action(
     preset_allows_route = preset in {"professional", "student", "shopkeeper"}
 
     if result.verdict == "legit" and (trusted or preset_allows_route):
-        return GuardrailDecision(action="route", reason="legit verdict and routing policy permits it")
+        return GuardrailDecision(
+            action="route",
+            closing_line=fixed["route"],
+            reason="legit verdict and routing policy permits it",
+        )
 
     # Unknown presets behave like the strictest preset so a typo cannot enable routing.
     return GuardrailDecision(
