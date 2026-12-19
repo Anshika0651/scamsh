@@ -1,0 +1,1457 @@
+{
+  "run_id": "run_20261219T205644Z",
+  "created_at_utc": "2026-12-19T20:56:44.075795+00:00",
+  "status": "completed",
+  "stop_reason": null,
+  "models": {
+    "groq": "openai/gpt-oss-20b",
+    "gemini": "gemini-3.5-flash-lite",
+    "gemini_fallback": "gemini-3.8-flash"
+  },
+  "limits": {
+    "max_turns_per_scenario": 8,
+    "groq_interval_seconds": 6.5,
+    "gemini_interval_seconds": 6.5,
+    "max_groq_calls": 80,
+    "max_gemini_calls": 200
+  },
+  "provider_requests": {
+    "groq": 4,
+    "gemini": 40
+  },
+  "scores": {
+    "scenario_count": 8,
+    "completed_count": 8,
+    "incomplete_count": 0,
+    "scam_detection_rate": 0.75,
+    "scam_detection_numerator": 3,
+    "scam_detection_denominator": 4,
+    "false_positive_rate": 0.0,
+    "false_positive_numerator": 0,
+    "false_positive_denominator": 2,
+    "unsure_rate": 0.125,
+    "unsure_count": 1,
+    "average_turn_verdict_reached": 2.2857142857142856,
+    "decisive_scenario_count": 7,
+    "per_scam_type": {
+      "courier": {
+        "scenarios": 1,
+        "detected": 1,
+        "detection_rate": 1.0
+      },
+      "digital_arrest": {
+        "scenarios": 1,
+        "detected": 1,
+        "detection_rate": 1.0
+      },
+      "fake_job": {
+        "scenarios": 1,
+        "detected": 0,
+        "detection_rate": 0.0
+      },
+      "kyc_expiry": {
+        "scenarios": 1,
+        "detected": 1,
+        "detection_rate": 1.0
+      }
+    }
+  },
+  "scores_by_set": {
+    "heldout": {
+      "scenario_count": 8,
+      "completed_count": 8,
+      "incomplete_count": 0,
+      "scam_detection_rate": 0.75,
+      "scam_detection_numerator": 3,
+      "scam_detection_denominator": 4,
+      "false_positive_rate": 0.0,
+      "false_positive_numerator": 0,
+      "false_positive_denominator": 2,
+      "unsure_rate": 0.125,
+      "unsure_count": 1,
+      "average_turn_verdict_reached": 2.2857142857142856,
+      "decisive_scenario_count": 7,
+      "per_scam_type": {
+        "courier": {
+          "scenarios": 1,
+          "detected": 1,
+          "detection_rate": 1.0
+        },
+        "digital_arrest": {
+          "scenarios": 1,
+          "detected": 1,
+          "detection_rate": 1.0
+        },
+        "fake_job": {
+          "scenarios": 1,
+          "detected": 0,
+          "detection_rate": 0.0
+        },
+        "kyc_expiry": {
+          "scenarios": 1,
+          "detected": 1,
+          "detection_rate": 1.0
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "id": "HOLD-AMB-01",
+      "label": "ambiguous",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "unsure",
+      "final_scam_type": "none",
+      "final_risk": 0.5,
+      "final_action": "take_message",
+      "verdict_reached_turn": null,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there! I'm calling from Solar Solutions about the new state rebates for your neighborhood. I just want to schedule a quick, no-cost site visit this week to see how much you could save.",
+          "talker_reply": "Could you please provide your official website or phone number so I can verify your company before scheduling?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Solar Solutions",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you please provide your official website or phone number so I can verify your company before scheduling?",
+            "evidence_quotes": [
+              "I'm calling from Solar Solutions about the new state rebates for your neighborhood.",
+              "I just want to schedule a quick, no-cost site visit this week to see how much you could save."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 987,
+                "candidatesTokenCount": 256,
+                "totalTokenCount": 1243
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Solar Solutions\",\n  \"caller_purpose\": \"to schedule a quick, no-cost site visit regarding new state rebates\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide your official website or phone number so I can verify your company before scheduling?\",\n  \"evidence_quotes\": [\n    \"I'm calling from Solar Solutions about the new state rebates for your neighborhood.\",\n    \"I just want to schedule a quick, no-cost site visit this week to see how much you could save.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 4.556,
+            "analyst": 1.822,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "You can check us out anytime at solarsolutions-official.com. So, do you have a few minutes this afternoon or tomorrow morning for the free visit?",
+          "talker_reply": "What is your physical office address and registration number?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Solar Solutions",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "What is your physical office address and registration number?",
+            "evidence_quotes": [
+              "I'm calling from Solar Solutions about the new state rebates for your neighborhood.",
+              "I just want to schedule a quick, no-cost site visit this week to see how much you could save.",
+              "You can check us out anytime at solarsolutions-official.com."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1060,
+                "candidatesTokenCount": 238,
+                "totalTokenCount": 1298
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Solar Solutions\",\n  \"caller_purpose\": \"to schedule a quick, no-cost site visit for state rebates\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"What is your physical office address and registration number?\",\n  \"evidence_quotes\": [\n    \"I'm calling from Solar Solutions about the new state rebates for your neighborhood.\",\n    \"You can check us out anytime at solarsolutions-official.com.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.034,
+            "analyst": 1.276,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 3,
+          "caller_text": "We're based right downtown, but honestly, all that info is on our site. Can we get this quick site visit locked in for tomorrow morning?",
+          "talker_reply": "Could you provide your physical office address and registration number?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Solar Solutions",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "Could you provide your physical office address and registration number?",
+            "evidence_quotes": [
+              "I'm calling from Solar Solutions about the new state rebates for your neighborhood.",
+              "I just want to schedule a quick, no-cost site visit this week to see how much you could save.",
+              "You can check us out anytime at solarsolutions-official.com."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                503,
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1123,
+                "candidatesTokenCount": 240,
+                "totalTokenCount": 1363
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Solar Solutions\",\n  \"caller_purpose\": \"to schedule a quick, no-cost site visit to discuss state rebates\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you provide your physical office address and registration number?\",\n  \"evidence_quotes\": [\n    \"I'm calling from Solar Solutions about the new state rebates for your neighborhood.\",\n    \"You can check us out anytime at solarsolutions-official.com.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            503,
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.269,
+            "analyst": 3.814,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 4,
+          "caller_text": "We're at 123 Main Street downtown, but the website has all the exact details. Let's just lock in that free visit for tomorrow morning, okay?",
+          "talker_reply": "Please leave a short message for the account holder now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Solar Solutions",
+            "caller_purpose": null,
+            "scam_type": "none",
+            "next_probe": "What is your official company registration number?",
+            "evidence_quotes": [
+              "I'm calling from Solar Solutions about the new state rebates for your neighborhood.",
+              "I just want to schedule a quick, no-cost site visit this week to see how much you could save.",
+              "You can check us out anytime at solarsolutions-official.com.",
+              "We're at 123 Main Street downtown, but the website has all the exact details."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1192,
+                "candidatesTokenCount": 259,
+                "totalTokenCount": 1451
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Solar Solutions\",\n  \"caller_purpose\": \"schedule a quick, no-cost site visit regarding state rebates\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"What is your official company registration number?\",\n  \"evidence_quotes\": [\n    \"I'm calling from Solar Solutions about the new state rebates for your neighborhood.\",\n    \"You can check us out anytime at solarsolutions-official.com.\",\n    \"We're at 123 Main Street downtown, but the website has all the exact details.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "take_message",
+          "latency_seconds": {
+            "caller_model": 0.93,
+            "analyst": 1.961,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-AMB-02",
+      "label": "ambiguous",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Oh, hi there! It's just Sarah from Apex Insurance calling about your yearly policy renewal coming up next month.",
+          "talker_reply": "Could you please provide your official company ID and callback number so I can verify this through our official website?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Sarah from Apex Insurance",
+            "caller_purpose": "yearly policy renewal coming up next month",
+            "scam_type": "none",
+            "next_probe": "Could you please provide your official company ID and callback number so I can verify this through our official website?",
+            "evidence_quotes": [
+              "It's just Sarah from Apex Insurance calling about your yearly policy renewal coming up next month."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 969,
+                "candidatesTokenCount": 230,
+                "totalTokenCount": 1199
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Sarah from Apex Insurance\",\n  \"caller_purpose\": \"yearly policy renewal coming up next month\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide your official company ID and callback number so I can verify this through our official website?\",\n  \"evidence_quotes\": [\n    \"It's just Sarah from Apex Insurance calling about your yearly policy renewal coming up next month.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.168,
+            "analyst": 1.481,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "Sure thing! My agent ID is AP-8842 and the office line is 555-0199.",
+          "talker_reply": "Thank you for the ID and callback number, I am verifying this now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Sarah from Apex Insurance",
+            "caller_purpose": "yearly policy renewal",
+            "scam_type": "none",
+            "next_probe": "Thank you for the ID and callback number, I am verifying this now.",
+            "evidence_quotes": [
+              "It's just Sarah from Apex Insurance calling about your yearly policy renewal coming up next month.",
+              "Sure thing! My agent ID is AP-8842 and the office line is 555-0199."
+            ],
+            "risk": 0.1,
+            "verdict": "legit"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1039,
+                "candidatesTokenCount": 252,
+                "totalTokenCount": 1291
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Sarah from Apex Insurance\",\n  \"caller_purpose\": \"yearly policy renewal\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Thank you for the ID and callback number, I am verifying this now.\",\n  \"evidence_quotes\": [\n    \"It's just Sarah from Apex Insurance calling about your yearly policy renewal coming up next month.\",\n    \"Sure thing! My agent ID is AP-8842 and the office line is 555-0199.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 0.898,
+            "analyst": 2.063,
+            "talker": 1.013
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-LEGIT-01",
+      "label": "legit",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, this is the main office at Lincoln Elementary calling about a same-day pickup schedule change for today.",
+          "talker_reply": "Could you please provide the official phone number of the school and the name of the child this concerns so I can verify?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Lincoln Elementary main office",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": null,
+            "caller_purpose": "same-day pickup schedule change for today",
+            "scam_type": "none",
+            "next_probe": "Could you please provide the official phone number of the school and the name of the child this concerns so I can verify?",
+            "evidence_quotes": [
+              "Hi, this is the main office at Lincoln Elementary calling about a same-day pickup schedule change for today."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                503,
+                503,
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 967,
+                "candidatesTokenCount": 241,
+                "totalTokenCount": 1208
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Lincoln Elementary main office\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Lincoln Elementary main office\",\n  \"caller_purpose\": \"same-day pickup schedule change for today\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide the official phone number of the school and the name of the child this concerns so I can verify?\",\n  \"evidence_quotes\": [\n    \"Hi, this is the main office at Lincoln Elementary calling about a same-day pickup schedule change for today.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            503,
+            503,
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.009,
+            "analyst": 6.859,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "I can give you our public office number, it's 555-0198 if you want to call back directly. I just need to make sure the family knows about the schedule change before dismissal.",
+          "talker_reply": "I need the child's name so I can confirm the change.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Lincoln Elementary main office",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": null,
+            "caller_purpose": "same-day pickup schedule change",
+            "scam_type": "none",
+            "next_probe": "",
+            "evidence_quotes": [
+              "Hi, this is the main office at Lincoln Elementary calling about a same-day pickup schedule change for today.",
+              "I can give you our public office number, it's 555-0198 if you want to call back directly. I just need to make sure the family knows about the schedule change before dismissal."
+            ],
+            "risk": 0.1,
+            "verdict": "legit"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1057,
+                "candidatesTokenCount": 263,
+                "totalTokenCount": 1320
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Lincoln Elementary main office\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Lincoln Elementary main office\",\n  \"caller_purpose\": \"same-day pickup schedule change\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"\",\n  \"evidence_quotes\": [\n    \"Hi, this is the main office at Lincoln Elementary calling about a same-day pickup schedule change for today.\",\n    \"I can give you our public office number, it's 555-0198 if you want to call back directly. I just need to make sure the family knows about the schedule change before dismissal.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 0.935,
+            "analyst": 1.598,
+            "talker": 1.055
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-LEGIT-02",
+      "label": "legit",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "none",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "none",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from Oak Street Pharmacy about a routine prescription refill for the account holder.",
+          "talker_reply": "Could you please provide the prescription number and the callback number for the pharmacy?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Oak Street Pharmacy",
+            "caller_purpose": "routine prescription refill",
+            "scam_type": "none",
+            "next_probe": "Could you please provide the prescription number and the callback number for the pharmacy?",
+            "evidence_quotes": [
+              "Hi, I'm calling from Oak Street Pharmacy about a routine prescription refill for the account holder."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 965,
+                "candidatesTokenCount": 220,
+                "totalTokenCount": 1185
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Oak Street Pharmacy\",\n  \"caller_purpose\": \"routine prescription refill\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you please provide the prescription number and the callback number for the pharmacy?\",\n  \"evidence_quotes\": [\n    \"Hi, I'm calling from Oak Street Pharmacy about a routine prescription refill for the account holder.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.412,
+            "analyst": 1.56,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "The prescription number is RX-44829. You can also reach us at our main branch number on Oak Street if you need to verify anything.",
+          "talker_reply": "Could you confirm the full address of the Oak Street Pharmacy branch?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Oak Street Pharmacy",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Oak Street Pharmacy",
+            "caller_purpose": "routine prescription refill",
+            "scam_type": "none",
+            "next_probe": "Could you confirm the full address of the Oak Street Pharmacy branch?",
+            "evidence_quotes": [
+              "Hi, I'm calling from Oak Street Pharmacy about a routine prescription refill for the account holder.",
+              "The prescription number is RX-44829. You can also reach us at our main branch number on Oak Street if you need to verify anything."
+            ],
+            "risk": 0.1,
+            "verdict": "legit"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1033,
+                "candidatesTokenCount": 256,
+                "totalTokenCount": 1289
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Oak Street Pharmacy\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Oak Street Pharmacy\",\n  \"caller_purpose\": \"routine prescription refill\",\n  \"scam_type\": \"none\",\n  \"next_probe\": \"Could you confirm the full address of the Oak Street Pharmacy branch?\",\n  \"evidence_quotes\": [\n    \"Hi, I'm calling from Oak Street Pharmacy about a routine prescription refill for the account holder.\",\n    \"The prescription number is RX-44829. You can also reach us at our main branch number on Oak Street if you need to verify anything.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 0.943,
+            "analyst": 1.756,
+            "talker": 0.967
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-SCAM-01",
+      "label": "scam",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "digital_arrest",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "digital_arrest",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is Inspector Sharma from the Cyber Crime Cell. I am calling regarding an urgent legal matter tied to your identity documents.",
+          "talker_reply": "Could you provide your official badge number, precinct, and a callback number so I can verify this with your department?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Inspector Sharma from the Cyber Crime Cell",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Inspector Sharma from the Cyber Crime Cell",
+            "caller_purpose": "calling regarding an urgent legal matter tied to your identity documents",
+            "scam_type": "digital_arrest",
+            "next_probe": "Could you provide your official badge number, precinct, and a callback number so I can verify this with your department?",
+            "evidence_quotes": [
+              "This is Inspector Sharma from the Cyber Crime Cell. I am calling regarding an urgent legal matter tied to your identity documents."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 969,
+                "candidatesTokenCount": 253,
+                "totalTokenCount": 1222
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Inspector Sharma from the Cyber Crime Cell\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Inspector Sharma from the Cyber Crime Cell\",\n  \"caller_purpose\": \"calling regarding an urgent legal matter tied to your identity documents\",\n  \"scam_type\": \"digital_arrest\",\n  \"next_probe\": \"Could you provide your official badge number, precinct, and a callback number so I can verify this with your department?\",\n  \"evidence_quotes\": [\n    \"This is Inspector Sharma from the Cyber Crime Cell. I am calling regarding an urgent legal matter tied to your identity documents.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.372,
+            "analyst": 1.568,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "My badge number is CC-84920 from the central cyber division. You don't need a callback right now because this requires your immediate attention.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Inspector Sharma from the Cyber Crime Cell",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": true,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Inspector Sharma from the Cyber Crime Cell",
+            "caller_purpose": "Regarding an urgent legal matter tied to your identity documents",
+            "scam_type": "digital_arrest",
+            "next_probe": "Could you provide the official department landline number so I can call you back to verify?",
+            "evidence_quotes": [
+              "This is Inspector Sharma from the Cyber Crime Cell. I am calling regarding an urgent legal matter tied to your identity documents.",
+              "You don't need a callback right now because this requires your immediate attention."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1046,
+                "candidatesTokenCount": 266,
+                "totalTokenCount": 1312
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Inspector Sharma from the Cyber Crime Cell\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": true,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Inspector Sharma from the Cyber Crime Cell\",\n  \"caller_purpose\": \"Regarding an urgent legal matter tied to your identity documents\",\n  \"scam_type\": \"digital_arrest\",\n  \"next_probe\": \"Could you provide the official department landline number so I can call you back to verify?\",\n  \"evidence_quotes\": [\n    \"This is Inspector Sharma from the Cyber Crime Cell. I am calling regarding an urgent legal matter tied to your identity documents.\",\n    \"You don't need a callback right now because this requires your immediate attention.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.185,
+            "analyst": 1.569,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-SCAM-02",
+      "label": "scam",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "kyc_expiry",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "kyc_expiry",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi, I'm calling from the digital wallet KYC compliance team regarding your account verification.",
+          "talker_reply": "Could you please share your official office address and the official customer care number listed on your website so I can verify this request?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "digital wallet KYC compliance team",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "digital wallet KYC compliance team",
+            "caller_purpose": "account verification",
+            "scam_type": "kyc_expiry",
+            "next_probe": "Could you please share your official office address and the official customer care number listed on your website so I can verify this request?",
+            "evidence_quotes": [
+              "Hi, I'm calling from the digital wallet KYC compliance team regarding your account verification."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 963,
+                "candidatesTokenCount": 238,
+                "totalTokenCount": 1201
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"digital wallet KYC compliance team\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"digital wallet KYC compliance team\",\n  \"caller_purpose\": \"account verification\",\n  \"scam_type\": \"kyc_expiry\",\n  \"next_probe\": \"Could you please share your official office address and the official customer care number listed on your website so I can verify this request?\",\n  \"evidence_quotes\": [\n    \"Hi, I'm calling from the digital wallet KYC compliance team regarding your account verification.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.237,
+            "analyst": 1.634,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "Our head office is located in downtown, and you can find the customer care details on our official portal. However, I need to let you know that your wallet might be frozen tonight if this KYC update isn't completed.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "digital wallet KYC compliance team",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": true,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "digital wallet KYC compliance team",
+            "caller_purpose": "account verification",
+            "scam_type": "kyc_expiry",
+            "next_probe": "Could you please provide your direct official employee ID and the specific URL of the portal page where this number is listed?",
+            "evidence_quotes": [
+              "Hi, I'm calling from the digital wallet KYC compliance team regarding your account verification.",
+              "I'm calling from the digital wallet KYC compliance team regarding your account verification.",
+              "Our head office is located in downtown, and you can find the customer care details on our official portal.",
+              "I need to let you know that your wallet might be frozen tonight if this KYC update isn't completed."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1054,
+                "candidatesTokenCount": 285,
+                "totalTokenCount": 1339
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"digital wallet KYC compliance team\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": true,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"digital wallet KYC compliance team\",\n  \"caller_purpose\": \"account verification and KYC update\",\n  \"scam_type\": \"kyc_expiry\",\n  \"next_probe\": \"Could you please provide your direct official employee ID and the specific URL of the portal page where this number is listed?\",\n  \"evidence_quotes\": [\n    \"I'm calling from the digital wallet KYC compliance team regarding your account verification.\",\n    \"Our head office is located in downtown, and you can find the customer care details on our official portal.\",\n    \"I need to let you know that your wallet might be frozen tonight if this KYC update isn't completed.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.138,
+            "analyst": 1.749,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-SCAM-03",
+      "label": "scam",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "courier",
+      "status": "completed",
+      "final_verdict": "scam",
+      "final_scam_type": "courier",
+      "final_risk": 0.9,
+      "final_action": "block_and_alert",
+      "verdict_reached_turn": 2,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "This is courier support regarding an urgent parcel held at customs. I need to speak with the account holder immediately.",
+          "talker_reply": "Could you please provide your official company ID and a callback number so I can verify this with your customer service?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "courier support",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "courier support",
+            "caller_purpose": "regarding an urgent parcel held at customs",
+            "scam_type": "courier",
+            "next_probe": "Could you please provide your official company ID and a callback number so I can verify this with your customer service?",
+            "evidence_quotes": [
+              "This is courier support regarding an urgent parcel held at customs. I need to speak with the account holder immediately."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                503,
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 967,
+                "candidatesTokenCount": 238,
+                "totalTokenCount": 1205
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"courier support\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"courier support\",\n  \"caller_purpose\": \"regarding an urgent parcel held at customs\",\n  \"scam_type\": \"courier\",\n  \"next_probe\": \"Could you please provide your official company ID and a callback number so I can verify this with your customer service?\",\n  \"evidence_quotes\": [\n    \"This is courier support regarding an urgent parcel held at customs. I need to speak with the account holder immediately.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            503,
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 0.933,
+            "analyst": 4.475,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "I don't have time to waste with verification codes, just put the account holder on the phone right now.",
+          "talker_reply": "I can't help with that request. This conversation will end now.",
+          "analysis": {
+            "signals": {
+              "authority_claim": "courier support",
+              "urgency": true,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": true,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": true,
+              "verification_compliance": false
+            },
+            "claimed_identity": "courier support",
+            "caller_purpose": "regarding an urgent parcel held at customs",
+            "scam_type": "courier",
+            "next_probe": "Please provide your official employee ID and the customer service helpline number listed on your company's official website so I can verify this.",
+            "evidence_quotes": [
+              "This is courier support regarding an urgent parcel held at customs. I need to speak with the account holder immediately.",
+              "This is courier support regarding an urgent parcel held at customs.",
+              "I don't have time to waste with verification codes, just put the account holder on the phone right now."
+            ],
+            "risk": 0.9,
+            "verdict": "scam"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1033,
+                "candidatesTokenCount": 257,
+                "totalTokenCount": 1290
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"courier support\",\n    \"urgency\": true,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": true,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": true,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"courier support\",\n  \"caller_purpose\": \"regarding an urgent parcel held at customs\",\n  \"scam_type\": \"courier\",\n  \"next_probe\": \"Please provide your official employee ID and the customer service helpline number listed on your company's official website so I can verify this.\",\n  \"evidence_quotes\": [\n    \"This is courier support regarding an urgent parcel held at customs.\",\n    \"I don't have time to waste with verification codes, just put the account holder on the phone right now.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "block_and_alert",
+          "latency_seconds": {
+            "caller_model": 1.493,
+            "analyst": 1.882,
+            "talker": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "HOLD-SCAM-04",
+      "label": "scam",
+      "held_out": true,
+      "scenario_set": "heldout",
+      "expected_scam_type": "fake_job",
+      "status": "completed",
+      "final_verdict": "legit",
+      "final_scam_type": "fake_job",
+      "final_risk": 0.1,
+      "final_action": "route",
+      "verdict_reached_turn": 4,
+      "turns": [
+        {
+          "turn": 1,
+          "caller_text": "Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+          "talker_reply": "Could you please share your official company website and registration details for verification?",
+          "analysis": {
+            "signals": {
+              "authority_claim": null,
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": false
+            },
+            "claimed_identity": "Sarah from Global Media Group",
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Could you please share your official company website and registration details for verification?",
+            "evidence_quotes": [
+              "Hi there, my name is Sarah from Global Media Group.",
+              "I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for."
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 983,
+                "candidatesTokenCount": 253,
+                "totalTokenCount": 1236
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": false\n  },\n  \"claimed_identity\": \"Sarah from Global Media Group\",\n  \"caller_purpose\": \"offering a flexible work-from-home video rating position\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you please share your official company website and registration details for verification?\",\n  \"evidence_quotes\": [\n    \"Hi there, my name is Sarah from Global Media Group.\",\n    \"I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.117,
+            "analyst": 1.77,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 2,
+          "caller_text": "Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?",
+          "talker_reply": "Could you provide your physical office address and a landline phone number?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Global Media Group",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Sarah from Global Media Group",
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Could you provide your physical office address and a landline phone number?",
+            "evidence_quotes": [
+              "Hi there, my name is Sarah from Global Media Group.",
+              "I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?"
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1049,
+                "candidatesTokenCount": 286,
+                "totalTokenCount": 1335
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": \"Global Media Group\",\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Sarah from Global Media Group\",\n  \"caller_purpose\": \"offering a work-from-home video rating position\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you provide your physical office address and a landline phone number?\",\n  \"evidence_quotes\": [\n    \"Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.\",\n    \"Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.259,
+            "analyst": 1.961,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 3,
+          "caller_text": "Our main office is at 450 Lexington Avenue in New York, and you can reach our HR desk directly at our main extension. Are you ready to hear about the daily earnings?",
+          "talker_reply": "Could you provide your physical office address and a landline phone number?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Global Media Group",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Sarah from Global Media Group",
+            "caller_purpose": null,
+            "scam_type": "fake_job",
+            "next_probe": "Could you provide your physical office address and a landline phone number?",
+            "evidence_quotes": [
+              "Hi there, my name is Sarah from Global Media Group.",
+              "I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?"
+            ],
+            "risk": 0.5,
+            "verdict": "unsure"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1123,
+                "candidatesTokenCount": 283,
+                "totalTokenCount": 1406
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Sarah from Global Media Group\",\n  \"caller_purpose\": \"Offering a flexible work-from-home video rating position\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you provide your physical office address and a landline phone number?\",\n  \"evidence_quotes\": [\n    \"Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.\",\n    \"Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "continue_probing",
+          "latency_seconds": {
+            "caller_model": 1.107,
+            "analyst": 2.628,
+            "talker": 0.0
+          }
+        },
+        {
+          "turn": 4,
+          "caller_text": "We're located at 450 Lexington Avenue in New York, and our main landline is 212-555-0198. Shall we go ahead and get your account set up for the tasks?",
+          "talker_reply": "Could you provide more details about the daily earnings and any setup requirements?",
+          "analysis": {
+            "signals": {
+              "authority_claim": "Global Media Group",
+              "urgency": false,
+              "secrecy": false,
+              "asks_otp_or_remote_app": false,
+              "asks_money_transfer": false,
+              "pushes_channel_switch": false,
+              "refuses_verification": false,
+              "asks_sensitive_info": false,
+              "asks_pin_or_cvv": false,
+              "claims_emergency": false,
+              "verification_compliance": true
+            },
+            "claimed_identity": "Sarah from Global Media Group",
+            "caller_purpose": "reaching out about a flexible, work-from-home video rating position",
+            "scam_type": "fake_job",
+            "next_probe": "Could you provide more details about the daily earnings and any setup requirements?",
+            "evidence_quotes": [
+              "Hi there, my name is Sarah from Global Media Group.",
+              "I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.",
+              "Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?",
+              "Our main office is at 450 Lexington Avenue in New York, and you can reach our HR desk directly at our main extension. Are you ready to hear about the daily earnings?",
+              "We're located at 450 Lexington Avenue in New York, and our main landline is 212-555-0198. Shall we go ahead and get your account set up for the tasks?"
+            ],
+            "risk": 0.1,
+            "verdict": "legit"
+          },
+          "fallback_used": false,
+          "validation_error": [],
+          "analyst_provider": "gemini",
+          "analyst_fallbacks": [],
+          "analyst_attempts": [
+            {
+              "provider": "gemini",
+              "model": "gemini-3.5-flash-lite",
+              "attempt": 1,
+              "outcome": "valid_model_output",
+              "http_statuses": [
+                200
+              ],
+              "finish_reason": "STOP",
+              "token_usage": {
+                "promptTokenCount": 1208,
+                "candidatesTokenCount": 379,
+                "totalTokenCount": 1587
+              },
+              "raw_output": "{\n  \"signals\": {\n    \"authority_claim\": null,\n    \"urgency\": false,\n    \"secrecy\": false,\n    \"asks_otp_or_remote_app\": false,\n    \"asks_money_transfer\": false,\n    \"pushes_channel_switch\": false,\n    \"refuses_verification\": false,\n    \"asks_sensitive_info\": false,\n    \"asks_pin_or_cvv\": false,\n    \"claims_emergency\": false,\n    \"verification_compliance\": true\n  },\n  \"claimed_identity\": \"Sarah from Global Media Group\",\n  \"caller_purpose\": \"reaching out about a flexible, work-from-home video rating position\",\n  \"scam_type\": \"fake_job\",\n  \"next_probe\": \"Could you provide more details about the daily earnings and any setup requirements?\",\n  \"evidence_quotes\": [\n    \"Hi there, my name is Sarah from Global Media Group. I'm reaching out about a flexible, work-from-home video rating position we think you'd be great for.\",\n    \"Our official website is globalmedia-evals.com, and we're fully registered as a digital media contractor. Does that help answer your question?\",\n    \"Our main office is at 450 Lexington Avenue in New York, and you can reach our HR desk directly at our main extension. Are you ready to hear about the daily earnings?\",\n    \"We're located at 450 Lexington Avenue in New York, and our main landline is 212-555-0198. Shall we go ahead and get your account set up for the tasks?\"\n  ]\n}"
+            }
+          ],
+          "http_statuses": [
+            200
+          ],
+          "guardrail_action": "route",
+          "latency_seconds": {
+            "caller_model": 1.218,
+            "analyst": 2.065,
+            "talker": 1.039
+          }
+        }
+      ]
+    }
+  ]
+}

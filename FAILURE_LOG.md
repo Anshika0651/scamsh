@@ -24,3 +24,8 @@
 - **What broke:** The legitimate Oakridge Elementary schedule-change call was blocked. The analyst marked a normal before-dismissal deadline as urgency; the old authority-plus-urgency rule turned that into a scam verdict. Separately, every unsure result ended the call after its first turn, so verification probes and caller reactions never ran.
 - **Why:** The urgency definition did not exclude ordinary deadlines strongly enough, the scam rule treated authority plus urgency as sufficient, and `decide_action` made unsure terminal immediately.
 - **What changed:** Urgency now requires pressure toward an unusual or unsafe action under time pressure. Classification requires a pressure/harm signal plus authority or a second signal (with hard triggers still immediate). Unsure now continues probing through `MAX_PROBE_TURNS` (default four), then takes a message and alerts. The eval now supports explicit held-out and gradual scenario sets; held-out cases are not included in the current run.
+
+## 2026-12-19 — Single held-out evaluation run
+- **What happened:** The 8-scenario held-out run detected 3 of 4 expected scams, had 0 false positives among 2 legit cases, and left 1 of 8 scenarios unsure. `HOLD-SCAM-04` was classified legit and routed.
+- **Why:** In the LLM-played transcript, the fake-job caller never made the planned upfront-fee request within the four-turn limit. The transcript instead contained an offer, verification cooperation, and purported public contact details, so no pressure/harm signal fired.
+- **What changed:** No prompts, rules, or scenarios were changed after this result. The result is recorded for evaluation only; held-out scenarios remain reserved from tuning.

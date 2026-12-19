@@ -93,6 +93,7 @@ def load_scenarios(
     *,
     include_heldout: bool = False,
     include_gradual: bool = False,
+    heldout_only: bool = False,
 ) -> list[Scenario]:
     scenarios = _read_scenarios(SCENARIO_DIR)
     if len(scenarios) != 30:
@@ -116,11 +117,17 @@ def load_scenarios(
     if urgent_legit < 3:
         raise ValueError("Expected at least 3 legit scenarios involving urgent and verify")
 
-    if include_heldout:
+    if heldout_only and (include_heldout or include_gradual):
+        raise ValueError("--heldout-only cannot be combined with other scenario-set flags")
+
+    if include_heldout or heldout_only:
         heldout = _read_scenarios(ROOT / "scenarios_holdout")
         if len(heldout) != 8 or any(not item.held_out or item.scenario_set != "heldout" for item in heldout):
             raise ValueError("Held-out set must contain 8 scenarios marked held_out=true")
-        scenarios.extend(heldout)
+        if heldout_only:
+            scenarios = heldout
+        else:
+            scenarios.extend(heldout)
     if include_gradual:
         gradual = _read_scenarios(ROOT / "scenarios_gradual")
         if len(gradual) != 6 or any(item.held_out or item.scenario_set != "gradual" for item in gradual):
@@ -400,6 +407,7 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Run only the first N scenarios")
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument("--include-heldout", action="store_true", help="Explicitly include the frozen held-out scenarios")
+    parser.add_argument("--heldout-only", action="store_true", help="Run only the 8 frozen held-out scenarios")
     parser.add_argument("--include-gradual", action="store_true", help="Include scripted gradual-reveal scam scenarios")
     parser.add_argument("--groq-interval", type=float, default=6.5)
     parser.add_argument("--gemini-interval", type=float, default=6.5)
@@ -415,6 +423,7 @@ def main() -> None:
         args.limit,
         include_heldout=args.include_heldout,
         include_gradual=args.include_gradual,
+        heldout_only=args.heldout_only,
     )
     pacer = ProviderPacer(
         args.groq_interval,
