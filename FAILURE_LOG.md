@@ -49,3 +49,18 @@
 - **What broke:** The dashboard and reports expose caller transcripts, claimed identities, and analyst evidence, which are private call data.
 - **Why:** Phase 4 initially added report routes without authentication.
 - **What changed:** `/dashboard` and `/report/{call_id}` now require `DASHBOARD_TOKEN` through the query string or an HttpOnly cookie. Telegram report links include the token, while `/call` remains public and does not load stored data.
+
+## 2026-12-20 — iPhone replies were silent
+- **What broke:** The first external tester heard no agent audio on an iPhone, although the same build worked on Android Chrome. The page showed “agent is speaking.”
+- **Why:** Safari requires audio playback to be unlocked by a user gesture; reply audio was created and played later from the WebSocket callback.
+- **What changed:** The Call tap now resumes an AudioContext and plays a short silent clip through one reused audio element. Replies use that element. Rejected playback shows a “Tap to hear the reply” control and the error on the debug line; browser SpeechSynthesis uses the same unlock.
+
+## 2026-12-20 — iPhone long-press selected the hold button
+- **What broke:** The first external tester's iPhone selected text during a hold; the same build worked on Android Chrome.
+- **Why:** iOS long-press selection and callout could interrupt pointer handling on the button.
+- **What changed:** Added standard and WebKit text-selection prevention, disabled the touch callout, set `touch-action: manipulation`, captured the pointer, and handled `contextmenu` and `pointercancel`.
+
+## 2026-12-20 — Caller transcript was lost on release
+- **What broke:** The first external tester's iPhone sometimes sent no caller caption after releasing the hold button; the same build worked on Android Chrome.
+- **Why:** SpeechRecognition can deliver its final result after `stop()` returns, so the release handler sent too early and discarded the last interim text.
+- **What changed:** The page retains the latest interim result, waits for recognition `onend` or about 1.5 seconds after stop, then sends the final text or interim fallback. It adds the caller caption on send and displays “I didn't catch that, please try again” if recognition returned nothing.

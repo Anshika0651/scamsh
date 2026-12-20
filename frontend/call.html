@@ -19,8 +19,9 @@
     select { border: 1px solid #b8c3cd; background: white; }
     button { border: 0; background: #145c9e; color: white; font-weight: 650; cursor: pointer; }
     button:disabled { opacity: .48; cursor: not-allowed; }
-    #holdButton { background: #147c65; min-width: 180px; touch-action: none; user-select: none; }
+    #holdButton { background: #147c65; min-width: 180px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     #holdButton[data-held="true"] { background: #a34235; }
+    #tapToHear { background: #a34235; }
     #status { font-weight: 650; min-height: 1.5em; }
     #speaking { color: #147c65; font-weight: 700; }
     #transcript { display: grid; gap: 12px; max-height: 420px; overflow-y: auto; }
@@ -49,10 +50,12 @@
         </label>
         <button id="callButton" type="button">Call</button>
         <button id="holdButton" type="button" disabled>Hold to talk</button>
+        <button id="tapToHear" type="button" hidden>Tap to hear the reply</button>
       </div>
       <p id="status" role="status">Ready</p>
       <p id="speaking" hidden>Agent is speaking…</p>
       <p id="partial" aria-live="polite"></p>
+      <p id="debug" class="subtle" aria-live="polite">Recognition: idle · Last error: none · Audio unlocked: no</p>
     </section>
 
     <section class="panel" aria-label="Live captions">
@@ -70,13 +73,20 @@
     (() => {
       const callButton = document.getElementById("callButton");
       const holdButton = document.getElementById("holdButton");
+      const tapToHear = document.getElementById("tapToHear");
       const language = document.getElementById("language");
       const status = document.getElementById("status");
       const speaking = document.getElementById("speaking");
       const transcript = document.getElementById("transcript");
       const partial = document.getElementById("partial");
       const analysis = document.getElementById("analysis");
+      const debug = document.getElementById("debug");
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const replyAudio = document.createElement("audio");
+      replyAudio.preload = "auto";
+      replyAudio.playsInline = true;
+      replyAudio.setAttribute("playsinline", "");
 
       let socket = null;
       let inCall = false;
@@ -85,10 +95,104 @@
       let held = false;
       let recognition = null;
       let recognitionRunning = false;
+      let recognitionEnded = true;
+      let recognitionState = "idle";
+      let lastError = "none";
+      let releaseRequested = false;
+      let releaseTimer = null;
       let sentTranscript = false;
       let speechStartedAt = 0;
       let finalTranscript = "";
+      let latestInterimTranscript = "";
+      let audioContext = null;
+      let audioUnlocked = false;
+      let silentAudioUrl = null;
       let currentAudioUrl = null;
+      let activeSpeech = null;
+      let pendingSpeech = null;
+      let playbackGeneration = 0;
+      let failedPlaybackGeneration = -1;
+
+      function updateDebug() {
+        debug.textContent = `Recognition: ${recognitionState} · Last error: ${lastError} · Audio unlocked: ${audioUnlocked ? "yes" : "no"}`;
+      }
+
+      function makeSilentWavUrl() {
+        const sampleRate = 8000;
+        const sampleCount = 400;
+        const bytes = new ArrayBuffer(44 + sampleCount);
+        const view = new DataView(bytes);
+        const writeTag = (offset, value) => {
+          for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+        };
+        writeTag(0, "RIFF");
+        view.setUint32(4, 36 + sampleCount, true);
+        writeTag(8, "WAVE");
+        writeTag(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate, true);
+        view.setUint16(32, 1, true);
+        view.setUint16(34, 8, true);
+        writeTag(36, "data");
+        view.setUint32(40, sampleCount, true);
+        new Uint8Array(bytes, 44).fill(128);
+        return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+      }
+
+      function unlockAudioContext() {
+        if (!AudioContextClass) return;
+        try {
+          if (!audioContext) audioContext = new AudioContextClass();
+          const resumeResult = audioContext.resume();
+          const source = audioContext.createBufferSource();
+          source.buffer = audioContext.createBuffer(1, 1, 22050);
+          source.connect(audioContext.destination);
+          source.start(0);
+          if (resumeResult && typeof resumeResult.catch === "function") {
+            resumeResult.then(() => {
+              audioUnlocked = audioContext.state === "running" || audioUnlocked;
+              updateDebug();
+            }).catch((error) => {
+              lastError = `AudioContext resume: ${error.name || "Error"}: ${error.message || "failed"}`;
+              updateDebug();
+            });
+          }
+        } catch (error) {
+          lastError = `AudioContext unlock: ${error.name || "Error"}: ${error.message || "failed"}`;
+        }
+        updateDebug();
+      }
+
+      function unlockAudioFromCallTap() {
+        unlockAudioContext();
+        try {
+          if (!silentAudioUrl) silentAudioUrl = makeSilentWavUrl();
+          replyAudio.pause();
+          replyAudio.src = silentAudioUrl;
+          replyAudio.currentTime = 0;
+          const result = replyAudio.play();
+          if (result && typeof result.then === "function") {
+            result.then(() => {
+              audioUnlocked = true;
+              replyAudio.pause();
+              replyAudio.currentTime = 0;
+              updateDebug();
+            }).catch((error) => {
+              lastError = `Silent audio unlock: ${error.name || "Error"}: ${error.message || "rejected"}`;
+              updateDebug();
+            });
+          } else {
+            audioUnlocked = true;
+            updateDebug();
+          }
+        } catch (error) {
+          lastError = `Silent audio unlock: ${error.name || "Error"}: ${error.message || "failed"}`;
+          updateDebug();
+        }
+      }
 
       function addCaption(role, text) {
         const item = document.createElement("div");
@@ -119,6 +223,10 @@
       }
 
       function playbackDone(playbackStarted, languageCode) {
+        if (!activeSpeech) return;
+        activeSpeech = null;
+        pendingSpeech = null;
+        tapToHear.hidden = true;
         agentSpeaking = false;
         speaking.hidden = true;
         updateControls();
@@ -131,26 +239,48 @@
         }
       }
 
-      function browserSpeak(text, languageCode, playbackStarted) {
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = languageCode;
-        const voices = window.speechSynthesis.getVoices();
-        const selected = voices.find((voice) => voice.lang.toLowerCase() === languageCode.toLowerCase())
-          || voices.find((voice) => voice.lang.toLowerCase().startsWith(languageCode.slice(0, 2).toLowerCase()));
-        if (selected) utterance.voice = selected;
-        utterance.onend = () => playbackDone(playbackStarted, languageCode);
-        utterance.onerror = () => playbackDone(playbackStarted, languageCode);
-        window.speechSynthesis.speak(utterance);
+      function finishPlayback(generation, playbackStarted, languageCode) {
+        if (generation !== playbackGeneration) return;
+        playbackDone(playbackStarted, languageCode);
       }
 
-      function playSpeech(event) {
-        addCaption("assistant", event.reply_text);
-        showAnalysis(event.analysis, event.action);
-        status.textContent = event.action === "session_started" ? "Call connected" : `Action: ${event.action}`;
-        agentSpeaking = true;
-        speaking.hidden = false;
-        updateControls();
-        const playbackStarted = performance.now();
+      function showTapToHear(event, errorText) {
+        if (failedPlaybackGeneration === playbackGeneration) return;
+        failedPlaybackGeneration = playbackGeneration;
+        pendingSpeech = event;
+        lastError = errorText;
+        status.textContent = "Tap to hear the reply";
+        tapToHear.hidden = false;
+        updateDebug();
+      }
+
+      function browserSpeak(event, generation, playbackStarted, languageCode) {
+        if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+          showTapToHear(event, "Browser speech synthesis is unavailable");
+          return;
+        }
+        try {
+          const utterance = new SpeechSynthesisUtterance(event.reply_text);
+          utterance.lang = languageCode;
+          const voices = window.speechSynthesis.getVoices();
+          const selected = voices.find((voice) => voice.lang.toLowerCase() === languageCode.toLowerCase())
+            || voices.find((voice) => voice.lang.toLowerCase().startsWith(languageCode.slice(0, 2).toLowerCase()));
+          if (selected) utterance.voice = selected;
+          utterance.onend = () => finishPlayback(generation, playbackStarted, languageCode);
+          utterance.onerror = (speechEvent) => {
+            showTapToHear(event, `SpeechSynthesis: ${speechEvent.error || "playback failed"}`);
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (error) {
+          showTapToHear(event, `SpeechSynthesis: ${error.name || "Error"}: ${error.message || "failed"}`);
+        }
+      }
+
+      function beginSpeechPlayback(event, fromTap = false) {
+        const generation = playbackGeneration;
+        const playbackStarted = event.playbackStarted || performance.now();
+        const languageCode = event.language || language.value;
+        const onBrowserFallback = () => browserSpeak(event, generation, playbackStarted, languageCode);
         if (event.audio_base64) {
           try {
             const raw = atob(event.audio_base64);
@@ -159,20 +289,54 @@
             const blob = new Blob([bytes], { type: event.audio_mime || "audio/mpeg" });
             if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
             currentAudioUrl = URL.createObjectURL(blob);
-            const audio = new Audio(currentAudioUrl);
-            audio.onended = () => playbackDone(playbackStarted, event.language || language.value);
-            audio.onerror = () => browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
-            audio.play().catch(() => browserSpeak(event.reply_text, event.language || language.value, playbackStarted));
+            replyAudio.pause();
+            replyAudio.src = currentAudioUrl;
+            replyAudio.onended = () => finishPlayback(generation, playbackStarted, languageCode);
+            replyAudio.onerror = () => {
+              const audioError = replyAudio.error;
+              const message = `Audio element error: ${audioError ? `${audioError.code} ${audioError.message || ""}` : "decode or network failure"}`;
+              if (fromTap) onBrowserFallback();
+              else showTapToHear(event, message);
+            };
+            const playResult = replyAudio.play();
+            if (playResult && typeof playResult.catch === "function") {
+              playResult.then(() => {
+                audioUnlocked = true;
+                updateDebug();
+              }).catch((error) => {
+                const message = `audio.play(): ${error.name || "Error"}: ${error.message || "rejected"}`;
+                if (fromTap) onBrowserFallback();
+                else showTapToHear(event, message);
+              });
+            }
             return;
-          } catch (_) {
-            browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
+          } catch (error) {
+            if (fromTap) onBrowserFallback();
+            else showTapToHear(event, `Audio setup: ${error.name || "Error"}: ${error.message || "failed"}`);
             return;
           }
         }
-        browserSpeak(event.reply_text, event.language || language.value, playbackStarted);
+        onBrowserFallback();
+      }
+
+      function playSpeech(event) {
+        addCaption("assistant", event.reply_text);
+        showAnalysis(event.analysis, event.action);
+        status.textContent = event.action === "session_started" ? "Call connected" : `Action: ${event.action}`;
+        agentSpeaking = true;
+        speaking.hidden = false;
+        tapToHear.hidden = true;
+        pendingSpeech = null;
+        activeSpeech = event;
+        playbackGeneration++;
+        failedPlaybackGeneration = -1;
+        event.playbackStarted = performance.now();
+        updateControls();
+        beginSpeechPlayback(event);
       }
 
       function startCall() {
+        unlockAudioFromCallTap();
         const protocol = location.protocol === "https:" ? "wss:" : "ws:";
         socket = new WebSocket(`${protocol}//${location.host}/ws/call`);
         callButton.disabled = true;
@@ -208,6 +372,10 @@
         inCall = false;
         agentSpeaking = false;
         awaitingMessage = false;
+        activeSpeech = null;
+        pendingSpeech = null;
+        tapToHear.hidden = true;
+        replyAudio.pause();
         speaking.hidden = true;
         holdButton.dataset.held = "false";
         status.textContent = message;
@@ -221,31 +389,49 @@
       function sendTranscript() {
         if (sentTranscript) return;
         sentTranscript = true;
-        const text = finalTranscript.trim();
+        if (releaseTimer) {
+          clearTimeout(releaseTimer);
+          releaseTimer = null;
+        }
+        const text = (finalTranscript.trim() || latestInterimTranscript.trim());
         partial.textContent = "";
         if (!text) {
-          status.textContent = "No speech was recognized. Hold the button and try again.";
+          recognitionState = "no result";
+          status.textContent = "I didn't catch that, please try again";
+          updateDebug();
           return;
         }
-        addCaption("caller", text);
-        if (!socket || socket.readyState !== WebSocket.OPEN) return;
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+          lastError = "Transcript was not sent: WebSocket is not open";
+          updateDebug();
+          return;
+        }
         socket.send(JSON.stringify({
           type: "transcript",
           text,
           stt_to_send_ms: Math.max(0, performance.now() - speechStartedAt),
           is_message: awaitingMessage
         }));
+        addCaption("caller", text);
         awaitingMessage = false;
+        recognitionState = "sent";
         status.textContent = "Processing transcript…";
+        updateDebug();
         updateControls();
       }
 
       function beginListening(event) {
         if (event) event.preventDefault();
         if (!inCall || agentSpeaking || !SpeechRecognition || held) return;
+        if (event && event.pointerId !== undefined) {
+          try { holdButton.setPointerCapture(event.pointerId); } catch (_) {}
+        }
         held = true;
         sentTranscript = false;
+        releaseRequested = false;
+        recognitionEnded = false;
         finalTranscript = "";
+        latestInterimTranscript = "";
         speechStartedAt = performance.now();
         holdButton.dataset.held = "true";
         status.textContent = awaitingMessage ? "Listening for your message…" : "Listening… release to send.";
@@ -253,6 +439,8 @@
         recognition.lang = language.value;
         recognition.continuous = false;
         recognition.interimResults = true;
+        recognitionState = "starting";
+        updateDebug();
         recognition.onresult = (resultEvent) => {
           let interim = "";
           for (let i = resultEvent.resultIndex; i < resultEvent.results.length; i++) {
@@ -260,25 +448,40 @@
             if (resultEvent.results[i].isFinal) finalTranscript += part;
             else interim += part;
           }
+          latestInterimTranscript = interim;
           partial.textContent = interim;
+          recognitionState = finalTranscript ? "final result" : (interim ? "interim result" : "listening");
+          updateDebug();
         };
         recognition.onerror = (errorEvent) => {
+          lastError = `SpeechRecognition: ${errorEvent.error || "unknown error"}`;
+          recognitionState = `error (${errorEvent.error || "unknown"})`;
           status.textContent = errorEvent.error === "not-allowed"
             ? "Microphone permission was denied. Allow it in Chrome and try again."
             : `Speech recognition error: ${errorEvent.error}`;
+          updateDebug();
         };
         recognition.onend = () => {
           recognitionRunning = false;
-          if (!held) sendTranscript();
-          else status.textContent = "Recognition paused. Release to send what was captured.";
+          recognitionEnded = true;
+          recognitionState = "ended";
+          updateDebug();
+          if (releaseRequested) sendTranscript();
+          else if (held) status.textContent = "Recognition paused. Release to send what was captured.";
         };
         try {
           recognition.start();
           recognitionRunning = true;
+          recognitionState = "listening";
+          updateDebug();
         } catch (_) {
           held = false;
+          recognitionEnded = true;
+          recognitionState = "start failed";
+          lastError = "SpeechRecognition.start() failed";
           holdButton.dataset.held = "false";
           status.textContent = "Could not start speech recognition. Release and try again.";
+          updateDebug();
         }
       }
 
@@ -286,19 +489,44 @@
         if (event) event.preventDefault();
         if (!held) return;
         held = false;
+        releaseRequested = true;
         holdButton.dataset.held = "false";
-        if (recognitionRunning && recognition) recognition.stop();
-        else sendTranscript();
+        recognitionState = "stopping";
+        updateDebug();
+        if (recognitionRunning && recognition) {
+          try { recognition.stop(); } catch (error) {
+            lastError = `SpeechRecognition.stop(): ${error.name || "Error"}`;
+            updateDebug();
+          }
+          releaseTimer = setTimeout(sendTranscript, 1500);
+        } else if (recognition && !recognitionEnded) {
+          releaseTimer = setTimeout(sendTranscript, 1500);
+        } else {
+          sendTranscript();
+        }
+      }
+
+      function retryPendingSpeech() {
+        if (!pendingSpeech) return;
+        const event = pendingSpeech;
+        tapToHear.hidden = true;
+        unlockAudioContext();
+        failedPlaybackGeneration = -1;
+        beginSpeechPlayback(event, true);
       }
 
       callButton.addEventListener("click", startCall);
       holdButton.addEventListener("pointerdown", beginListening);
       holdButton.addEventListener("pointerup", stopListening);
       holdButton.addEventListener("pointercancel", stopListening);
+      holdButton.addEventListener("contextmenu", (event) => event.preventDefault());
+      tapToHear.addEventListener("click", retryPendingSpeech);
       if (!SpeechRecognition) {
-        status.textContent = "SpeechRecognition is unavailable. Open this page in Chrome.";
+        status.textContent = "SpeechRecognition is unavailable in this browser.";
+        recognitionState = "unavailable";
         holdButton.disabled = true;
       }
+      updateDebug();
       updateControls();
     })();
   </script>
